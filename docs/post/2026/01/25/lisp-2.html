@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-23 Wed 23:00 -->
+<!-- 2026-12-23 Wed 23:05 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Building a Lisp Interpreter (in Rust) - Part 2</title>
@@ -32,37 +32,37 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org2662a60">1. Introduction</a>
+<li><a href="#orgca813bb">1. Introduction</a>
 <ul>
-<li><a href="#org03ee52b">1.1. <code>eval</code> Rules</a></li>
+<li><a href="#org632c6d1">1.1. <code>eval</code> Rules</a></li>
 </ul>
 </li>
-<li><a href="#org7a3d991">2. Data structures</a>
+<li><a href="#org34aabad">2. Data structures</a>
 <ul>
-<li><a href="#org2e937e2">2.1. Function Type in Value</a></li>
-<li><a href="#org04403e7">2.2. Environment/Variables</a></li>
-<li><a href="#org5ebccb8">2.3. Errors</a></li>
+<li><a href="#org0d09677">2.1. Function Type in Value</a></li>
+<li><a href="#org517ee02">2.2. Environment/Variables</a></li>
+<li><a href="#org054f8d9">2.3. Errors</a></li>
 </ul>
 </li>
-<li><a href="#org897d880">3. Eval</a>
+<li><a href="#org639ac0a">3. Eval</a>
 <ul>
-<li><a href="#orge90acd1">3.1. API</a></li>
-<li><a href="#orge61f1eb">3.2. Simple Case: Atoms/Constants</a></li>
-<li><a href="#org7e6ce0a">3.3. Symbol Case: Variables</a></li>
-<li><a href="#orga095c24">3.4. Function Call Case: List Evaluation</a></li>
+<li><a href="#org47f71a2">3.1. API</a></li>
+<li><a href="#org717726a">3.2. Simple Case: Atoms/Constants</a></li>
+<li><a href="#org6bcf110">3.3. Symbol Case: Variables</a></li>
+<li><a href="#orgb2b36f3">3.4. Function Call Case: List Evaluation</a></li>
 </ul>
 </li>
-<li><a href="#orga0feb61">4. Special Forms</a>
+<li><a href="#org104c2d0">4. Special Forms</a>
 <ul>
-<li><a href="#org36c3825">4.1. If</a>
+<li><a href="#orgdb76b70">4.1. If</a>
 <ul>
-<li><a href="#orgc31c126">4.1.1. Implementation</a></li>
+<li><a href="#org00f08b7">4.1.1. Implementation</a></li>
 </ul>
 </li>
-<li><a href="#orged1b376">4.2. Define</a></li>
+<li><a href="#orge78231a">4.2. Define</a></li>
 </ul>
 </li>
-<li><a href="#orgbba41de">5. Conclusion</a></li>
+<li><a href="#org7f22170">5. Conclusion</a></li>
 </ul>
 </div>
 </div>
@@ -70,8 +70,8 @@
 This is Part 2 (Evaluation) of a 3-part series.
 Series: <a href="../../../2025/11/15/lisp-1.html">Part 1 (Parsing)</a> | <a href="../../../2026/02/21/lisp-3.html">Part 3 (Lambdas)</a>
 </p>
-<div id="outline-container-org2662a60" class="outline-2">
-<h2 id="org2662a60"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-orgca813bb" class="outline-2">
+<h2 id="orgca813bb"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 This is part 2 of 3 of the <code>Building a Lisp Interpreter (in Rust)</code> series. In
@@ -102,8 +102,8 @@ Here, <code>expr</code> is a Lisp data structure that holds the code we will eva
 <code>env</code> contains the variables and functions that are available for use.
 </p>
 </div>
-<div id="outline-container-org03ee52b" class="outline-3">
-<h3 id="org03ee52b"><span class="section-number-3">1.1.</span> <code>eval</code> Rules</h3>
+<div id="outline-container-org632c6d1" class="outline-3">
+<h3 id="org632c6d1"><span class="section-number-3">1.1.</span> <code>eval</code> Rules</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
 Simple data (atoms) evaluate to themselves.
@@ -178,8 +178,8 @@ x <span class="org-comment-delimiter">;; </span><span class="org-comment">=&gt; 
 </div>
 </div>
 </div>
-<div id="outline-container-org7a3d991" class="outline-2">
-<h2 id="org7a3d991"><span class="section-number-2">2.</span> Data structures</h2>
+<div id="outline-container-org34aabad" class="outline-2">
+<h2 id="org34aabad"><span class="section-number-2">2.</span> Data structures</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 We defined our basic data structure in <a href="../../../2025/11/15/lisp-1.html">Part 1</a>. Before continuing, it needs a
@@ -192,8 +192,8 @@ little more refinement. We want to support:
 <li>Errors - Your standard Rust <code>enum</code>-based error.</li>
 </ol>
 </div>
-<div id="outline-container-org2e937e2" class="outline-3">
-<h3 id="org2e937e2"><span class="section-number-3">2.1.</span> Function Type in Value</h3>
+<div id="outline-container-org0d09677" class="outline-3">
+<h3 id="org0d09677"><span class="section-number-3">2.1.</span> Function Type in Value</h3>
 <div class="outline-text-3" id="text-2-1">
 <p>
 In our language, we have the concept of a function. For example, in <code>(+ 1 2 3)</code>,
@@ -228,8 +228,8 @@ we can silence it or implement <code>PartialEq</code> manually using
 </div>
 </div>
 </div>
-<div id="outline-container-org04403e7" class="outline-3">
-<h3 id="org04403e7"><span class="section-number-3">2.2.</span> Environment/Variables</h3>
+<div id="outline-container-org517ee02" class="outline-3">
+<h3 id="org517ee02"><span class="section-number-3">2.2.</span> Environment/Variables</h3>
 <div class="outline-text-3" id="text-2-2">
 <p>
 In the symbol example, we referenced a variable.
@@ -277,8 +277,8 @@ with a <code>HashMap</code>.
 </div>
 </div>
 </div>
-<div id="outline-container-org5ebccb8" class="outline-3">
-<h3 id="org5ebccb8"><span class="section-number-3">2.3.</span> Errors</h3>
+<div id="outline-container-org054f8d9" class="outline-3">
+<h3 id="org054f8d9"><span class="section-number-3">2.3.</span> Errors</h3>
 <div class="outline-text-3" id="text-2-3">
 <p>
 We've been alluding to errors happening. Here is the final set of errors we use
@@ -306,12 +306,12 @@ in this post.
 </div>
 </div>
 </div>
-<div id="outline-container-org897d880" class="outline-2">
-<h2 id="org897d880"><span class="section-number-2">3.</span> Eval</h2>
+<div id="outline-container-org639ac0a" class="outline-2">
+<h2 id="org639ac0a"><span class="section-number-2">3.</span> Eval</h2>
 <div class="outline-text-2" id="text-3">
 </div>
-<div id="outline-container-orge90acd1" class="outline-3">
-<h3 id="orge90acd1"><span class="section-number-3">3.1.</span> API</h3>
+<div id="outline-container-org47f71a2" class="outline-3">
+<h3 id="org47f71a2"><span class="section-number-3">3.1.</span> API</h3>
 <div class="outline-text-3" id="text-3-1">
 <p>
 The <code>eval</code> function will take in an expression and an environment in which it
@@ -362,8 +362,8 @@ Now all we have to do is implement the <code>eval</code> function.
 </p>
 </div>
 </div>
-<div id="outline-container-orge61f1eb" class="outline-3">
-<h3 id="orge61f1eb"><span class="section-number-3">3.2.</span> Simple Case: Atoms/Constants</h3>
+<div id="outline-container-org717726a" class="outline-3">
+<h3 id="org717726a"><span class="section-number-3">3.2.</span> Simple Case: Atoms/Constants</h3>
 <div class="outline-text-3" id="text-3-2">
 <p>
 The case for integers and booleans is easy. They just evaluate to
@@ -433,8 +433,8 @@ To implement this, we will simply return a copy of our input:
 </div>
 </div>
 </div>
-<div id="outline-container-org7e6ce0a" class="outline-3">
-<h3 id="org7e6ce0a"><span class="section-number-3">3.3.</span> Symbol Case: Variables</h3>
+<div id="outline-container-org6bcf110" class="outline-3">
+<h3 id="org6bcf110"><span class="section-number-3">3.3.</span> Symbol Case: Variables</h3>
 <div class="outline-text-3" id="text-3-3">
 <p>
 A variable can be referenced by using a bare symbol. If we manually define <code>x</code>
@@ -476,8 +476,8 @@ To implement this, we will simply query the <code>Environment</code>.
 </div>
 </div>
 </div>
-<div id="outline-container-orga095c24" class="outline-3">
-<h3 id="orga095c24"><span class="section-number-3">3.4.</span> Function Call Case: List Evaluation</h3>
+<div id="outline-container-orgb2b36f3" class="outline-3">
+<h3 id="orgb2b36f3"><span class="section-number-3">3.4.</span> Function Call Case: List Evaluation</h3>
 <div class="outline-text-3" id="text-3-4">
 <p>
 List evaluation is more complex. Let's extract this into a helper function.
@@ -589,8 +589,8 @@ simple implementation.
 </div>
 </div>
 </div>
-<div id="outline-container-orga0feb61" class="outline-2">
-<h2 id="orga0feb61"><span class="section-number-2">4.</span> Special Forms</h2>
+<div id="outline-container-org104c2d0" class="outline-2">
+<h2 id="org104c2d0"><span class="section-number-2">4.</span> Special Forms</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 Not all expressions follow the standard evaluation rules. These are called
@@ -599,8 +599,8 @@ evaluated before being passed to the function. Special forms have their own
 evaluation rules. We will introduce the special forms <code>if</code> and <code>define</code>.
 </p>
 </div>
-<div id="outline-container-org36c3825" class="outline-3">
-<h3 id="org36c3825"><span class="section-number-3">4.1.</span> If</h3>
+<div id="outline-container-orgdb76b70" class="outline-3">
+<h3 id="orgdb76b70"><span class="section-number-3">4.1.</span> If</h3>
 <div class="outline-text-3" id="text-4-1">
 <p>
 The <code>if</code> special form takes 3 arguments: a condition, a "true" branch, and a
@@ -644,8 +644,8 @@ program would be broken if <code>if</code> were a function call!
 </code></pre>
 </div>
 </div>
-<div id="outline-container-orgc31c126" class="outline-4">
-<h4 id="orgc31c126"><span class="section-number-4">4.1.1.</span> Implementation</h4>
+<div id="outline-container-org00f08b7" class="outline-4">
+<h4 id="org00f08b7"><span class="section-number-4">4.1.1.</span> Implementation</h4>
 <div class="outline-text-4" id="text-4-1-1">
 <p>
 We need to handle <code>if</code> before attempting to call it as a function. Let's add an
@@ -718,8 +718,8 @@ Now, it is easy to evaluate our <code>if</code> expression.
 </div>
 </div>
 </div>
-<div id="outline-container-orged1b376" class="outline-3">
-<h3 id="orged1b376"><span class="section-number-3">4.2.</span> Define</h3>
+<div id="outline-container-orge78231a" class="outline-3">
+<h3 id="orge78231a"><span class="section-number-3">4.2.</span> Define</h3>
 <div class="outline-text-3" id="text-4-2">
 <p>
 The <code>define</code> special form binds a value to a name in the environment. The first
@@ -831,8 +831,8 @@ To implement this, we can add another escape hatch in <code>eval_list</code> for
 </div>
 </div>
 </div>
-<div id="outline-container-orgbba41de" class="outline-2">
-<h2 id="orgbba41de"><span class="section-number-2">5.</span> Conclusion</h2>
+<div id="outline-container-org7f22170" class="outline-2">
+<h2 id="org7f22170"><span class="section-number-2">5.</span> Conclusion</h2>
 <div class="outline-text-2" id="text-5">
 <p>
 With function evaluation, <code>if</code>, and <code>define</code>, we can now write some non-trivial

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-23 Wed 23:00 -->
+<!-- 2026-12-23 Wed 23:05 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Building a Lisp Interpreter (in Rust) - Part 3</title>
@@ -32,27 +32,27 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgb3fa888">1. Introduction</a>
+<li><a href="#orgedba82f">1. Introduction</a>
 <ul>
-<li><a href="#orge0e212f">1.1. Lambda</a></li>
+<li><a href="#org7742b91">1.1. Lambda</a></li>
 </ul>
 </li>
-<li><a href="#org341ff3d">2. Design</a>
+<li><a href="#orgaf4afe0">2. Design</a>
 <ul>
-<li><a href="#org9a4d820">2.1. Representation</a></li>
-<li><a href="#orge1a033c">2.2. Variables</a></li>
+<li><a href="#org0176825">2.1. Representation</a></li>
+<li><a href="#orgbefeae9">2.2. Variables</a></li>
 </ul>
 </li>
-<li><a href="#org9872581">3. Implementation</a>
+<li><a href="#org04f6f51">3. Implementation</a>
 <ul>
-<li><a href="#org72a5c29">3.1. Environment</a></li>
-<li><a href="#orgbbe9b68">3.2. Closures</a></li>
-<li><a href="#org5ff52c2">3.3. Creating Lambdas</a></li>
-<li><a href="#orgf3cef86">3.4. Evaluating Lambdas</a></li>
+<li><a href="#org8ae255b">3.1. Environment</a></li>
+<li><a href="#org6d738ff">3.2. Closures</a></li>
+<li><a href="#orga31c72d">3.3. Creating Lambdas</a></li>
+<li><a href="#org12339e5">3.4. Evaluating Lambdas</a></li>
 </ul>
 </li>
-<li><a href="#org92f1783">4. (Optional) Scoping</a></li>
-<li><a href="#orgcb5e4df">5. Conclusion</a></li>
+<li><a href="#org25e8fe7">4. (Optional) Scoping</a></li>
+<li><a href="#org4a24b5d">5. Conclusion</a></li>
 </ul>
 </div>
 </div>
@@ -60,8 +60,8 @@
 This is Part 3 (Lambdas) of a 3-part series.
 Series: <a href="../../../2025/11/15/lisp-1.html">Part 1 (Parsing)</a> | <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a>
 </p>
-<div id="outline-container-orgb3fa888" class="outline-2">
-<h2 id="orgb3fa888"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-orgedba82f" class="outline-2">
+<h2 id="orgedba82f"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 This is the third and final part of the <code>Building a Lisp Interpreter (in Rust)</code>
@@ -72,8 +72,8 @@ series. In parts <a href="../../../2025/11/15/lisp-1.html">1</a> and <a href="..
 In this part, we will add user-defined functions via <code>lambda</code>.
 </p>
 </div>
-<div id="outline-container-orge0e212f" class="outline-3">
-<h3 id="orge0e212f"><span class="section-number-3">1.1.</span> Lambda</h3>
+<div id="outline-container-org7742b91" class="outline-3">
+<h3 id="org7742b91"><span class="section-number-3">1.1.</span> Lambda</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
 <code>lambda</code> creates a function. It takes a list of argument names followed by zero
@@ -141,12 +141,12 @@ We can also create a <code>lambda</code> that creates a <code>lambda</code>.
 </div>
 </div>
 </div>
-<div id="outline-container-org341ff3d" class="outline-2">
-<h2 id="org341ff3d"><span class="section-number-2">2.</span> Design</h2>
+<div id="outline-container-orgaf4afe0" class="outline-2">
+<h2 id="orgaf4afe0"><span class="section-number-2">2.</span> Design</h2>
 <div class="outline-text-2" id="text-2">
 </div>
-<div id="outline-container-org9a4d820" class="outline-3">
-<h3 id="org9a4d820"><span class="section-number-3">2.1.</span> Representation</h3>
+<div id="outline-container-org0176825" class="outline-3">
+<h3 id="org0176825"><span class="section-number-3">2.1.</span> Representation</h3>
 <div class="outline-text-3" id="text-2-1">
 <p>
 Lambdas are regular old objects like integers and &hellip; the Rust-based functions
@@ -164,8 +164,8 @@ with the lambda.
 </div>
 </div>
 </div>
-<div id="outline-container-orge1a033c" class="outline-3">
-<h3 id="orge1a033c"><span class="section-number-3">2.2.</span> Variables</h3>
+<div id="outline-container-orgbefeae9" class="outline-3">
+<h3 id="orgbefeae9"><span class="section-number-3">2.2.</span> Variables</h3>
 <div class="outline-text-3" id="text-2-2">
 <p>
 Our Lisp interpreter is able to reference values within the <code>Environment</code>
@@ -181,7 +181,7 @@ variables. However, the <code>Environment</code> can also fall back to a parent
 </p>
 
 
-<div id="orgd5dcd34" class="figure">
+<div id="org0298204" class="figure">
 <p><img src="env.svg" alt="env.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 1: </span>Looking up a variable checks each environment in turn, ending at the global one.</p>
@@ -189,12 +189,12 @@ variables. However, the <code>Environment</code> can also fall back to a parent
 </div>
 </div>
 </div>
-<div id="outline-container-org9872581" class="outline-2">
-<h2 id="org9872581"><span class="section-number-2">3.</span> Implementation</h2>
+<div id="outline-container-org04f6f51" class="outline-2">
+<h2 id="org04f6f51"><span class="section-number-2">3.</span> Implementation</h2>
 <div class="outline-text-2" id="text-3">
 </div>
-<div id="outline-container-org72a5c29" class="outline-3">
-<h3 id="org72a5c29"><span class="section-number-3">3.1.</span> Environment</h3>
+<div id="outline-container-org8ae255b" class="outline-3">
+<h3 id="org8ae255b"><span class="section-number-3">3.1.</span> Environment</h3>
 <div class="outline-text-3" id="text-3-1">
 <p>
 <code>Environment</code> will keep its existing getters and setters, with updates to use
@@ -269,8 +269,8 @@ reuse the reference.
 </div>
 </div>
 </div>
-<div id="outline-container-orgbbe9b68" class="outline-3">
-<h3 id="orgbbe9b68"><span class="section-number-3">3.2.</span> Closures</h3>
+<div id="outline-container-org6d738ff" class="outline-3">
+<h3 id="org6d738ff"><span class="section-number-3">3.2.</span> Closures</h3>
 <div class="outline-text-3" id="text-3-2">
 <p>
 In our example, we created a lambda that referenced its parent <code>Environment</code>.
@@ -290,7 +290,7 @@ environment.
 </p>
 
 
-<div id="org53fbdfc" class="figure">
+<div id="orgfcbd1a3" class="figure">
 <p><img src="env2.svg" alt="env2.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 2: </span>Each lambda captures the environment it was created in as its parent (arrows here point from parent to child, the reverse of the lookup diagram above).</p>
@@ -323,8 +323,8 @@ This makes our final <code>Val</code> and <code>Lambda</code> values be:
 </div>
 </div>
 </div>
-<div id="outline-container-org5ff52c2" class="outline-3">
-<h3 id="org5ff52c2"><span class="section-number-3">3.3.</span> Creating Lambdas</h3>
+<div id="outline-container-orga31c72d" class="outline-3">
+<h3 id="orga31c72d"><span class="section-number-3">3.3.</span> Creating Lambdas</h3>
 <div class="outline-text-3" id="text-3-3">
 <p>
 Lambda creation will use the same code path as our other special forms, <code>if</code> and
@@ -379,8 +379,8 @@ as is in the body.
 </div>
 </div>
 </div>
-<div id="outline-container-orgf3cef86" class="outline-3">
-<h3 id="orgf3cef86"><span class="section-number-3">3.4.</span> Evaluating Lambdas</h3>
+<div id="outline-container-org12339e5" class="outline-3">
+<h3 id="org12339e5"><span class="section-number-3">3.4.</span> Evaluating Lambdas</h3>
 <div class="outline-text-3" id="text-3-4">
 <p>
 To actually allow calling Lambdas, we will hook into the same spot as
@@ -468,8 +468,8 @@ We probably should have done this earlier, but we introduce an
 </div>
 </div>
 </div>
-<div id="outline-container-org92f1783" class="outline-2">
-<h2 id="org92f1783"><span class="section-number-2">4.</span> (Optional) Scoping</h2>
+<div id="outline-container-org25e8fe7" class="outline-2">
+<h2 id="org25e8fe7"><span class="section-number-2">4.</span> (Optional) Scoping</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 Our Lisp implements <b>lexical scoping</b>, also known as the correct
@@ -562,8 +562,8 @@ called <b>parameters</b>.
 </div>
 </div>
 </div>
-<div id="outline-container-orgcb5e4df" class="outline-2">
-<h2 id="orgcb5e4df"><span class="section-number-2">5.</span> Conclusion</h2>
+<div id="outline-container-org4a24b5d" class="outline-2">
+<h2 id="org4a24b5d"><span class="section-number-2">5.</span> Conclusion</h2>
 <div class="outline-text-2" id="text-5">
 <p>
 With <code>lambda</code>, our interpreter is complete. The final interpreter can handle

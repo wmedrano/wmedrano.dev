@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-23 Wed 23:00 -->
+<!-- 2026-12-23 Wed 23:05 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Building a Lisp Interpreter (in Rust) - Part 1</title>
@@ -32,18 +32,18 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org1e6653c">1. Why Lisp</a></li>
-<li><a href="#org75259d0">2. Goal</a></li>
-<li><a href="#org5fbecd7">3. Representing Lisp Data</a>
+<li><a href="#orgd9e26ff">1. Why Lisp</a></li>
+<li><a href="#orgf254baa">2. Goal</a></li>
+<li><a href="#org718e3d3">3. Representing Lisp Data</a>
 <ul>
-<li><a href="#org80745e1">3.1. Lists</a></li>
-<li><a href="#org0278561">3.2. Final Design</a></li>
+<li><a href="#orga67ef51">3.1. Lists</a></li>
+<li><a href="#org9088cd1">3.2. Final Design</a></li>
 </ul>
 </li>
-<li><a href="#org0211c38">4. Parsing</a>
+<li><a href="#org63934a3">4. Parsing</a>
 <ul>
-<li><a href="#orgb89ced0">4.1. Tokenization</a></li>
-<li><a href="#orgae4d3dd">4.2. Reading</a></li>
+<li><a href="#org066ffec">4.1. Tokenization</a></li>
+<li><a href="#org951419d">4.2. Reading</a></li>
 </ul>
 </li>
 </ul>
@@ -53,8 +53,8 @@
 This is Part 1 (Parsing) of a 3-part series.
 Series: <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a> | <a href="../../../2026/02/21/lisp-3.html">Part 3 (Lambdas)</a>
 </p>
-<div id="outline-container-org1e6653c" class="outline-2">
-<h2 id="org1e6653c"><span class="section-number-2">1.</span> Why Lisp</h2>
+<div id="outline-container-orgd9e26ff" class="outline-2">
+<h2 id="orgd9e26ff"><span class="section-number-2">1.</span> Why Lisp</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 Implementing a compiler or interpreter may seem like a daunting task, but a
@@ -85,8 +85,8 @@ Evaluating a Lisp program boils down to two steps:
 </div>
 </div>
 </div>
-<div id="outline-container-org75259d0" class="outline-2">
-<h2 id="org75259d0"><span class="section-number-2">2.</span> Goal</h2>
+<div id="outline-container-orgf254baa" class="outline-2">
+<h2 id="orgf254baa"><span class="section-number-2">2.</span> Goal</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 In this post, we will use Rust to <b>implement only the <code>read</code> step</b>. We’ll
@@ -101,8 +101,8 @@ specification, check out the <a href="https://r7rs.org/">Scheme R7RS specificati
 </p>
 </div>
 </div>
-<div id="outline-container-org5fbecd7" class="outline-2">
-<h2 id="org5fbecd7"><span class="section-number-2">3.</span> Representing Lisp Data</h2>
+<div id="outline-container-org718e3d3" class="outline-2">
+<h2 id="org718e3d3"><span class="section-number-2">3.</span> Representing Lisp Data</h2>
 <div class="outline-text-2" id="text-3">
 <p>
 Lisp is dynamically typed, like JavaScript or Python. Dynamic typing means that
@@ -141,8 +141,8 @@ types. We will support integers, booleans, and symbols/identifiers.
 </code></pre>
 </div>
 </div>
-<div id="outline-container-org80745e1" class="outline-3">
-<h3 id="org80745e1"><span class="section-number-3">3.1.</span> Lists</h3>
+<div id="outline-container-orga67ef51" class="outline-3">
+<h3 id="orga67ef51"><span class="section-number-3">3.1.</span> Lists</h3>
 <div class="outline-text-3" id="text-3-1">
 <p>
 We are going to represent lists as simple <code>Vec&lt;T&gt;</code> since Rust deals with them
@@ -192,8 +192,8 @@ linked lists.
 </p>
 </div>
 </div>
-<div id="outline-container-org0278561" class="outline-3">
-<h3 id="org0278561"><span class="section-number-3">3.2.</span> Final Design</h3>
+<div id="outline-container-org9088cd1" class="outline-3">
+<h3 id="org9088cd1"><span class="section-number-3">3.2.</span> Final Design</h3>
 <div class="outline-text-3" id="text-3-2">
 <p>
 Our final data structure will have four variants. It’s easy to add new data
@@ -213,8 +213,8 @@ types later; just add another enum variant!
 </div>
 </div>
 </div>
-<div id="outline-container-org0211c38" class="outline-2">
-<h2 id="org0211c38"><span class="section-number-2">4.</span> Parsing</h2>
+<div id="outline-container-org63934a3" class="outline-2">
+<h2 id="org63934a3"><span class="section-number-2">4.</span> Parsing</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 Parsing text into a <code>Val</code> involves two steps:
@@ -225,8 +225,8 @@ Parsing text into a <code>Val</code> involves two steps:
 <li>Reading - Convert the sequence of tokens into Lisp values.</li>
 </ol>
 </div>
-<div id="outline-container-orgb89ced0" class="outline-3">
-<h3 id="orgb89ced0"><span class="section-number-3">4.1.</span> Tokenization</h3>
+<div id="outline-container-org066ffec" class="outline-3">
+<h3 id="org066ffec"><span class="section-number-3">4.1.</span> Tokenization</h3>
 <div class="outline-text-3" id="text-4-1">
 <p>
 The tokenizer splits the text into identifiers and symbols. We’ll split by whitespace, treating <code>(</code> and <code>)</code> as separate tokens.
@@ -321,8 +321,8 @@ information to the downstream processing.
 </p>
 </div>
 </div>
-<div id="outline-container-orgae4d3dd" class="outline-3">
-<h3 id="orgae4d3dd"><span class="section-number-3">4.2.</span> Reading</h3>
+<div id="outline-container-org951419d" class="outline-3">
+<h3 id="org951419d"><span class="section-number-3">4.2.</span> Reading</h3>
 <div class="outline-text-3" id="text-4-2">
 <p>
 The reader converts the token stream into Lisp values:
