@@ -11,22 +11,22 @@
 As a Rust developer, I've had it. I've designed my last type system, hacked
 around my last borrow/ownership issue and will claim back some CPU
 cycles. Hyperbole aside, I've been developing with Rust since early 2016 and
-have mostly enjoyed it. The type system and ownership model has been good for my
+have mostly enjoyed it. The type system and ownership model have been good for my
 development as a programmer. It has made me aware of many common memory issues
 and race conditions. Prior to this, I was used to debugging segfaults and
 invalidated objects in C++ and sometimes Go. In the beginning, Rust lacked
 library support and had an ecosystem that was easily eclipsed by the more mature
 languages. However, at this point, I consider it to have one of the most
-polished ecosystem in certain niches. Some of my favorite libraries include:
+polished ecosystems in certain niches. Some of my favorite libraries include:
 
-- [[https://ratatui.rs/][https://ratatui.rs/]] - TUI library.
-- [[https://rapier.rs/][https://rapier.rs/]] - Physics engine.
-- [[https://tree-sitter.github.io/tree-sitter/#language-bindings][https://tree-sitter.github.io/tree-sitter/#language-bindings]] - Parsing
-  library built in C, but has a great Rust API.
+- [[https://ratatui.rs/][Ratatui]] - TUI library.
+- [[https://rapier.rs/][Rapier]] - Physics engine.
+- [[https://tree-sitter.github.io/tree-sitter/#language-bindings][Tree-sitter]] - Parsing
+  library built in C, with a great Rust API.
 
-Despite how good Rust is, I'm reaching for a new low level programming
+Despite how good Rust is, I'm reaching for a new low-level programming
 language. The main reason for this is to try something new, but there are some
-things about Rust I'm happy to take a break from like:
+things about Rust I'm happy to take a break from, like:
 
 - Large refactors. Rust's rigid type system (where lifetime is part of
   the type) often necessitates more rewrites than other programming
@@ -38,21 +38,21 @@ things about Rust I'm happy to take a break from like:
 *** Why Zig
 
 This is arbitrary. I've heard of Zig. I've listened to some random talks. The
-creator, Andrew Kelley seems like an enthusiastic guy. I was able to ~sudo dnf
+creator, Andrew Kelley, seems like an enthusiastic guy. I was able to ~sudo dnf
 install zig~ and things worked without much friction. This is a great recipe to
 get started. For some real reasons, here are some things I like about Zig:
 
 - Good C interop story. If there's something that I don't want to
   write, I can probably reach for a C library.
-- Its low level. As a control freak, I like to know my function call
+- It's low-level. As a control freak, I like to know my function call
   stack, where allocations happen, and how my memory is laid
   out. Every once in a while I get the urge to pick up something like
-  Kotlin, but I know I'd miss the low level mental model too much.
+  Kotlin, but I know I'd miss the low-level mental model too much.
 - Developer velocity is valued. From interviews, it seems that getting
-  fast iteration times VIA fast compile times is a priority.
+  fast iteration times via fast compile times is a priority.
 - It's an underdog language. Zig is the passion project of Andrew
   Kelley and is not funded by a major corporation. Despite this, Zig
-  has a few people working on it full and has developed a great
+  has a few people working on it full-time and has developed a great
   language.
 
 ** Zig Features
@@ -93,13 +93,13 @@ it reminds me of a scripting language. I expect compiled languages to
 not compile on the above. A scripting language would still run, but it
 would fail at runtime if one of the bad code paths is taken. Zig is
 somewhere in the middle. The program compiles because Zig determines
-that the codepath is unreachable. However, compilation fails if ~if
+that the code path is unreachable. However, compilation fails if ~if
 (false)~ is changed to ~if (true)~ or ~badFunction~ is referenced.
 
 I think I know why this feature exists. The standard library itself
-has lots of conditional compilations.  For example, ~switch
+has lots of conditional compilation. For example, ~switch
 (builtin.os.tag)~ is evaluated at compile time. There are lots of dead
-branches for each of the non-target OS branches.
+branches for each non-target OS.
 
 Do I like this? It's definitely necessary for the way that Zig handles
 metaprogramming. In practice this is annoying under the following
@@ -118,10 +118,10 @@ tooling will help with this use case.
 
 So are there any advantages to the laziness? Can it lead to faster
 compile times? At the moment, I don't know. It seems like compiling
-just what's needed could be good. Especially for a scenario where
+just what's needed could be good, especially for a scenario where
 there is a large code base, but you just want to test a single
 scenario. At work, I commonly wait for our large code base to compile
-gigabytes of unused data just for my tiny test case. It's a large
+gigabytes of unused code just for my tiny test case. It's a large
 source of developer unvelocity.
 
 
@@ -129,8 +129,8 @@ source of developer unvelocity.
 
 In Zig, memory allocations are explicitly managed. You pass in the
 appropriate allocator for each function call. Generally you want to
-use an instance of ~std.heap.GeneralPurposeAllocator~, but in in
-tests, you should use ~std.testing.allocator~ identify and debug
+use an instance of ~std.heap.GeneralPurposeAllocator~, but in
+tests, you should use ~std.testing.allocator~ to identify and debug
 memory leaks.
 
 Zig was the first time in years I've had to worry about cleaning up
@@ -138,15 +138,15 @@ memory, and I did not do well. With some time, I improved at least a
 little bit. My current flow for memory management is:
 
 1. Write the code. Throw in some lazy cleanup code with ~errdefer~ and
-   ~defer~.  a. While writing, think about what unit tests I should
-   write.
+   ~defer~.
+   - While writing, think about what unit tests I should write.
 2. Write the unit tests. Depend on ~std.testing.allocator~ to provide
    debug details on memory leaks.
 
 Memory leaks were the most common error. The hardest cases to clean up
-was partially built objects whose construction was aborted due to an
-error. Not that bad, but sometimes I did have some deadly use after
-frees to debug.
+were partially built objects whose construction was aborted due to an
+error. Not that bad, but sometimes I did have some deadly
+use-after-frees to debug.
 
 #+BEGIN_SRC zig
 pub const Ir = union(enum) {
@@ -174,7 +174,7 @@ test "nested badly formed lambda produces error" {
 ***** Arena Refresher
 
 For a quick refresher, a program may ask the memory allocator for
-memory each time it is called. The memory allocator uses some
+memory each time it needs it. The memory allocator uses some
 algorithm along with syscalls to give the program memory. Once the
 program no longer needs the memory, it gives it back to the memory
 allocator at which point the memory allocator can give it back to the
@@ -184,9 +184,9 @@ fragmentation).
 Each memory allocation and deallocation in the fancy allocator has
 some performance impact. However, things become simpler in an
 arena. The memory arena is essentially a block of memory. When the
-program requests memory, then it is received from the next block of
-memory. The interesting part is that when the program wants to give
-back memory to the arena, nothing happens. The trick to arena is that
+program requests memory, it is served from the next available chunk in
+that block. The interesting part is that when the program wants to give
+back memory to the arena, nothing happens. The trick to an arena is that
 the memory must be freed all at once. This simplifies the memory
 allocation strategy since:
 
@@ -194,39 +194,34 @@ allocation strategy since:
   memory.
 - Deallocations have no cost.
 
-
-Arenas are typically clunky in programming languages. I've used arenas
-a few times, and it has always felt awkward each time. Arenas usually
-come in when trying to squeeze every last bit of performance out of
-code so it never occurred to me that arenas could be clean.
-
 ***** Arenas In Practice
 
-Arena's are usually used when trying to squeeze out every little bit
-of performance out of a program. In the instances I've tried, arenas
-have been very clunky. I've tried out Go arenas (experimental) which
-did not support arenas for ~map~ objects and ~C++~ protobufs which
-were ok-ish. The interesting part about the protobuf use case is that
-our dataset was very nested. However, the arena data was embedded into
-each proto message. I didn't look at the internals, but over a lot of
-objects, having a pointer may add up and destroy some cache locality.
+Arenas are usually used when trying to squeeze every little bit of
+performance out of a program. In the instances I've tried, arenas have
+been very clunky, so it never occurred to me that arenas could be
+clean. I've tried experimental Go arenas (which did not support arenas
+for ~map~ objects) and C++ protobufs (which were ok-ish). The
+interesting part about the protobuf use case is that our dataset was
+very nested. However, the arena data was embedded into each proto
+message. I didn't look at the internals, but over a lot of objects,
+having a pointer may add up and destroy some cache locality.
 
-The clunkiness such as Go ~map~ not being supported and ~C++~
-protobufs requiring extra overhead is partly because memory allocators
-are taken for granted. In 99.99% of use cases, some default allocator
-should be used. However, for the extra use cases, not enough room has
-been made to fit in the implementation.
+The clunkiness such as Go ~map~ not being supported and C++ protobufs
+requiring extra overhead is partly because memory allocators are taken
+for granted. In 99.99% of use cases, some default allocator should be
+used. However, for the extra use cases, not enough room has been made
+to fit in the implementation.
 
 In Zig, it was pretty trivial to put in an arena in some cases. This
 is because Zig encourages passing allocators instead of relying on an
-implicit builtin. In some callsite, I had a collection of *big* one
-time allocations and many small allocations. Slapping on an arena
+implicit builtin. At one call site, I had a collection of *big*
+one-time allocations and many small allocations. Slapping on an arena
 allocator was trivial. Instead of passing the ~self.allocator()~
 object that was in scope, I wrapped things in an arena:
 
 
 #+BEGIN_SRC zig
-fn arenaExample() {
+fn arenaExample(...) !void {
 // ...
 // Create an arena that will be freed upon exiting the function.
 var arena = std.heap.ArenaAllocator.init(self.allocator());
@@ -247,7 +242,7 @@ try module.setModuleAlias(self.allocator(), module_alias, new_module);
 }
 #+END_SRC
 
-*** No Interfaces, we have ducktyping at home
+*** No Interfaces, we have duck typing at home
 
 Most languages that take generic parameters have the concept of an
 interface. For example, in Rust, double speak for an ~Animal~ can be
@@ -257,6 +252,8 @@ implemented like so:
 pub trait Animal {
     fn speak(&self);
 }
+
+struct Duck;
 
 impl Animal for Duck {
     fn speak(&self) { println!("quack!") }
@@ -268,12 +265,12 @@ fn double_speak(a: &impl Animal) {
 }
 #+END_SRC
 
-In the above, the ~double_speak~ function can be implemented by any
-type. If you want to create an ~Animal~, it's easy to read the trait
-specification and implement it. If something goes wrong, a helpful
-compiler error is displayed.
+In the above, the ~double_speak~ function can be called with any type
+that implements ~Animal~. If you want to create an ~Animal~, it's easy
+to read the trait specification and implement it. If something goes
+wrong, a helpful compiler error is displayed.
 
-In Zig, there is no explicit contract, it is implicit. The
+In Zig, there is no explicit contract; it is implicit. The
 implementation of the above would be:
 
 #+BEGIN_SRC zig
@@ -313,7 +310,7 @@ benefits from interfaces are:
 In most languages, metaprogramming feels completely different than
 the language it is programming for. In Zig, ~comptime~ is very much
 built in Zig. You can have compile time functions that return a
-type. Implementations can check type info to produced different code
+type. Implementations can check type info to produce different code
 paths where the alternative branches are pruned before producing a
 compile error. It's very fluid.
 
@@ -345,12 +342,12 @@ languages that wrap C concepts in classes with automatic cleanup, Zig
 uses ~defer~ and ~errdefer~ to manage resource cleanup.
 
 This approach eliminates the need for boilerplate adapters often seen
-in other languages' C library wrappers. For example, if a C function
+in other languages' C library wrappers. For example, if a C library
 provides a ~newThing~ function and a ~deleteThing~ function, you can
 use:
 
 #+BEGIN_SRC zig
-var x = newThing();
+const x = newThing();
 defer deleteThing(x);
 #+END_SRC
 
@@ -370,13 +367,16 @@ class ThingWrapper {
       m_thing = nullptr;
     }
 
+    ThingWrapper(const ThingWrapper&) = delete;
+    ThingWrapper& operator=(const ThingWrapper&) = delete;
+
   private:
     void* m_thing;
-}
+};
 #+END_SRC
 
 C dependencies in Zig should in theory involve normal import and
-use. No boilerplate or redesign is needed to make the API to be
+use. No boilerplate or redesign is needed to make the API
 Zig-like. Of course, I have not yet tried this so my experience may
 change when actually using it in anger.
 
@@ -394,8 +394,8 @@ supports cross compilation.
 
 The Zig build system is centered around a ~build.zig~ file that
 is... written in Zig and defines commands. I've done basic things like
-~zig build test~ and ~zig build run~, but to be honest, I haven't yet
-got the right mental model for it yet. Install? Executable? Run
+~zig build test~ and ~zig build run~, but to be honest, I haven't
+gotten the right mental model for it yet. Install? Executable? Run
 Artifact? At some point, I'll probably have to learn the build system
 to include dependencies, especially C deps. Hopefully the
 documentation is good. I'm not saying that the build system is
@@ -410,7 +410,7 @@ ZLS is pretty usable but the compile checks need more work.
 
 - Formatting - Works as well as ~zig fmt~ does.
 - Autocomplete - Misses some stuff, but still useful.
-- Go to definition and find references mostly works. This was actually
+- Go to definition / find references - Mostly works. This was actually
   great when programming. The biggest benefit I got was quickly
   jumping to the definition of items in the standard library. The Zig
   standard library not only has information that is immediately
@@ -422,7 +422,7 @@ ZLS is pretty usable but the compile checks need more work.
 **** Compiler Checks
 
 The biggest pain point was ZLS syntax checking. The main workaround to
-this was to use Emacs' built in ~compile~ function which allows me to
+this was to use Emacs' built-in ~compile~ function which allows me to
 run a build or test and jump around to the source code for any errors
 that are parsed.
 
@@ -442,7 +442,7 @@ tooling:
 
 Unfortunately, ~cargo criterion~ is specific to Rust so I resorted to
 manually measuring execution time with ~std.time.Timer~ or even the
-linux ~time~ program.
+Linux ~time~ program.
 
 [[file:criterion.png]]
 
@@ -460,15 +460,15 @@ Valgrind]] for some performance testing.
 ** Conclusion
 
 I had a good time using Zig and will continue to tinker around in it
-in the foreseeable future.
+for the foreseeable future.
 
-| **Like**                      | Language simplicity                                                                                                                          |
-|                               | Memory control                                                                                                                               |
-| **Cautious about**            | Properly managing memory                                                                                                                     |
-|                               | Deadly use after free bugs                                                                                                                   |
-| **Looking forward to**        | Using more comptime                                                                                                                          |
-|                               | Using Zig performance tools                                                                                                                  |
-|                               | [[https://github.com/ziglang/zig/projects/6][Zig ditching LLVM]] for better compile times so that my development changes from ~2.5s~ per test iteration to ~0s~ to unlock superproductivity |
-|                               | Improved Zig compiler error messages                                                                                                         |
-| **Begrudgingly will look at** | Zig package and build system                                                                                                                 |
-|                               | C interop                                                                                                                                    |
+| *Like*                      | Language simplicity                                                                                                                          |
+|                             | Memory control                                                                                                                               |
+| *Cautious about*            | Properly managing memory                                                                                                                     |
+|                             | Deadly use-after-free bugs                                                                                                                   |
+| *Looking forward to*        | Using more comptime                                                                                                                          |
+|                             | Using Zig performance tools                                                                                                                  |
+|                             | [[https://github.com/ziglang/zig/projects/6][Zig ditching LLVM]] for better compile times so that my development changes from ~2.5s~ per test iteration to ~0s~ to unlock superproductivity |
+|                             | Improved Zig compiler error messages                                                                                                         |
+| *Begrudgingly will look at* | Zig package and build system                                                                                                                 |
+|                             | C interop                                                                                                                                    |

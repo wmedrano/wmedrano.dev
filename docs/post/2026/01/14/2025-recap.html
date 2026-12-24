@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>2025 Recap</title>
@@ -32,83 +32,83 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org2c8d99a">1. Scheme Interpreter</a></li>
-<li><a href="#orgddfee8d">2. Self-Hosted Git + JJ</a>
+<li><a href="#org2054535">1. Scheme Interpreter</a></li>
+<li><a href="#orgbd423f6">2. Self-Hosted Git + jj</a>
 <ul>
-<li><a href="#org8bacfbe">2.1. ForgeJo</a></li>
-<li><a href="#org0b0b34e">2.2. JJ</a></li>
+<li><a href="#orgcc277b3">2.1. Forgejo</a></li>
+<li><a href="#org7fba02b">2.2. jj</a></li>
 </ul>
 </li>
-<li><a href="#org34dd350">3. 3D Printer</a></li>
-<li><a href="#orga52fa00">4. New Job</a></li>
+<li><a href="#org06b3e09">3. 3D Printer</a></li>
+<li><a href="#orga928588">4. New Job</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org2c8d99a" class="outline-2">
-<h2 id="org2c8d99a"><span class="section-number-2">1.</span> Scheme Interpreter</h2>
+<div id="outline-container-org2054535" class="outline-2">
+<h2 id="org2054535"><span class="section-number-2">1.</span> Scheme Interpreter</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 I actually started writing an interpreter in Zig (and Rust) in 2024. In 2025, I
-did a few more attempts and got a little farther.
+made a few more attempts and got a little further.
 </p>
 
 <p>
-I implemented a lot of the <a href="https://r7rs.org/">Scheme R7RS</a> in Zig as opposed to some custom
+I implemented a lot of the <a href="https://r7rs.org/">Scheme R7RS</a> spec in Zig as opposed to some custom
 spec. This was great because I got to focus a lot on the implementation and not
 the design. Designing a language involves so many unimportant decisions. I also
 learned some stuff that is specific to Scheme. The most difficult bits to
-internalize and implement were continuations and dynamically scoped
-variables. The most difficult thing that I have left is the controversial
-dynamic unwind.
+internalize and implement were continuations and dynamic parameters
+(<code>make-parameter</code> / <code>parameterize</code>). The most difficult thing that I have left
+is the controversial <code>dynamic-wind</code>.
 </p>
 
 <p>
 Overall, I'm pretty happy with the progress. Implementing the Scheme spec was
-insightful, though I don't see myself finishing the implementation. However, I
-might reboot the effort and start a new interpreter.
+insightful. I don't see myself finishing this version, though I might reboot the
+effort with a fresh interpreter.
 </p>
 
 
-<div id="org4a26060" class="figure">
+<div id="org285e9e0" class="figure">
 <p><img src="szl.png" alt="szl.png" />
 </p>
 <p><span class="figure-number">Figure 1: </span>It even has error messages</p>
 </div>
 </div>
 </div>
-<div id="outline-container-orgddfee8d" class="outline-2">
-<h2 id="orgddfee8d"><span class="section-number-2">2.</span> Self-Hosted Git + JJ</h2>
+<div id="outline-container-orgbd423f6" class="outline-2">
+<h2 id="orgbd423f6"><span class="section-number-2">2.</span> Self-Hosted Git + jj</h2>
 <div class="outline-text-2" id="text-2">
 </div>
-<div id="outline-container-org8bacfbe" class="outline-3">
-<h3 id="org8bacfbe"><span class="section-number-3">2.1.</span> ForgeJo</h3>
+<div id="outline-container-orgcc277b3" class="outline-3">
+<h3 id="orgcc277b3"><span class="section-number-3">2.1.</span> Forgejo</h3>
 <div class="outline-text-3" id="text-2-1">
 <p>
-For my meaningless personal projects, I use my self-hosted <a href="https://forgejo.org/">ForgeJo</a>
-instance. ForgeJo is very <i>fast</i>, light, and works pretty well. I'm a sucker for
-responsiveness, so I love that pages and git operations happen instantly. On the
-downside, I really notice the latency when using other source control systems.
+For my meaningless personal projects, I use my self-hosted <a href="https://forgejo.org/">Forgejo</a>
+instance. Forgejo is very <i>fast</i>, light, and works pretty well. I'm a sucker for
+responsiveness, so I love that pages and Git operations happen instantly. On the
+downside, I really notice the latency when using other code hosting platforms.
 </p>
 
 
-<div id="orgfe88189" class="figure">
+<div id="orgb8702d6" class="figure">
 <p><img src="forgejo.png" alt="forgejo.png" />
 </p>
 <p><span class="figure-number">Figure 2: </span>So fast</p>
 </div>
 </div>
 </div>
-<div id="outline-container-org0b0b34e" class="outline-3">
-<h3 id="org0b0b34e"><span class="section-number-3">2.2.</span> JJ</h3>
+<div id="outline-container-org7fba02b" class="outline-3">
+<h3 id="org7fba02b"><span class="section-number-3">2.2.</span> jj</h3>
 <div class="outline-text-3" id="text-2-2">
 <p>
-I also switched from Mercurial and Git to purely <a href="https://github.com/jj-vcs/jj">jj</a>. I didn't have gripes with
+I also switched from Mercurial and Git to purely <a href="https://github.com/jj-vcs/jj">Jujutsu (jj)</a>. I didn't have gripes with
 Mercurial or Git, but I appreciate being able to use just jj. jj is sort of a
-frontend to Git and also <a href="https://en.wikipedia.org/wiki/Piper_(source_control_system)">Google's Internal Source Control</a>.
+frontend to Git and also <a href="https://en.wikipedia.org/wiki/Piper_(source_control_system)">Google's internal source control</a>.
 </p>
 
 <p>
-Bonus:
+Bonuses:
 </p>
 <ul class="org-ul">
 <li>It's really fast with Google's source control compared to the Mercurial
@@ -119,51 +119,51 @@ wrapper.</li>
 <p>
 One important lesson from jj is that parasitic systems win. Even if a version
 control system is better, it will have a hard time displacing Git. jj is
-partially successful because it builds on top of Git. Other examples I can think
+successful in part because it builds on top of Git. Other examples I can think
 of:
 </p>
 
 <ul class="org-ul">
-<li>Kotlin/Clojure/Scala on JVM ecosystem.</li>
-<li>Typescript on JavaScript.</li>
+<li>Kotlin/Clojure/Scala on the JVM ecosystem.</li>
+<li>TypeScript on JavaScript.</li>
 </ul>
 </div>
 </div>
 </div>
-<div id="outline-container-org34dd350" class="outline-2">
-<h2 id="org34dd350"><span class="section-number-2">3.</span> 3D Printer</h2>
+<div id="outline-container-org06b3e09" class="outline-2">
+<h2 id="org06b3e09"><span class="section-number-2">3.</span> 3D Printer</h2>
 <div class="outline-text-2" id="text-3">
 <p>
-I got a 3D printer, the Prusa Mini+! Very cool, I can see why they were so hyped
-up over 10 years ago. I've printed and painted some cool figures. Hopefully this
+I got a 3D printer, the Prusa MINI+! Very cool—I can see why they were so hyped
+up over 10 years ago. I've printed and painted some neat figures. Hopefully this
 year I can learn Blender and CAD to make better use of it.
 </p>
 
 
-<div id="org09a452e" class="figure">
+<div id="orgb742f36" class="figure">
 <p><img src="lisp.jpg" alt="lisp.jpg" />
 </p>
 <p><span class="figure-number">Figure 3: </span>3D Printed Lisp Alien</p>
 </div>
 </div>
 </div>
-<div id="outline-container-orga52fa00" class="outline-2">
-<h2 id="orga52fa00"><span class="section-number-2">4.</span> New Job</h2>
+<div id="outline-container-orga928588" class="outline-2">
+<h2 id="orga928588"><span class="section-number-2">4.</span> New Job</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 🎵New Job🎶New Job🎵
 </p>
 
 <p>
-I started a new job on the Google Fonts team in November. After 9 years of being
-on Big Data processing, it felt strange to move to something complete
-different. However, after 2 months, I no longer feel like being a "data person"
-is in my bones.
+I started a new job on the Google Fonts team in November. After 9 years of
+working on big data processing, it felt strange to move to something completely
+different. However, after 2 months, being a "data person" no longer feels baked
+into my identity.
 </p>
 
 <p>
 The new job is great, though my performance has been mixed. Some days I feel
-confident and capable, other days I feel like a beginner again. But I'm making
+confident and capable; other days I feel like a beginner again. But I'm making
 steady progress and expect things to smooth out soon.
 </p>
 </div>

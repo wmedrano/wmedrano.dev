@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>GitHub or GitLab for Hobby Projects</title>
@@ -32,37 +32,37 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgf515d8d">1. Introduction</a></li>
-<li><a href="#org326c493">2. Basics</a></li>
-<li><a href="#orgf0267e4">3. Categories</a>
+<li><a href="#orge90ca01">1. Introduction</a></li>
+<li><a href="#org629b576">2. Basics</a></li>
+<li><a href="#orgd1dfc86">3. Categories</a>
 <ul>
-<li><a href="#orgb2a86ac">3.1. Latency</a></li>
-<li><a href="#orgc400a71">3.2. Community</a>
+<li><a href="#org92239d5">3.1. Latency</a></li>
+<li><a href="#orgfe53299">3.2. Community</a>
 <ul>
-<li><a href="#orgcc53eda">3.2.1. Library Engagement Caveats</a></li>
-<li><a href="#org74f90e6">3.2.2. CI</a></li>
-<li><a href="#orgdc7892a">3.2.3. Security &amp; Reliability</a></li>
-<li><a href="#org5062ce7">3.2.4. Features &amp; UX</a></li>
+<li><a href="#org944e92e">3.2.1. Library Engagement Caveats</a></li>
 </ul>
 </li>
+<li><a href="#orgd510e0c">3.3. CI</a></li>
+<li><a href="#org486bbef">3.4. Security &amp; Reliability</a></li>
+<li><a href="#orgd29b9eb">3.5. Features &amp; UX</a></li>
 </ul>
 </li>
-<li><a href="#org2d37824">4. Conclusion</a></li>
+<li><a href="#org0a420b8">4. Conclusion</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgf515d8d" class="outline-2">
-<h2 id="orgf515d8d"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-orge90ca01" class="outline-2">
+<h2 id="orge90ca01"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 GitHub and GitLab are code hosting platforms. After using both, I prefer to keep
-my solo development needs on GitHub due to GitHub's larger community and faster
+my solo development needs on GitHub due to its larger community and faster
 page loads.
 </p>
 </div>
 </div>
-<div id="outline-container-org326c493" class="outline-2">
-<h2 id="org326c493"><span class="section-number-2">2.</span> Basics</h2>
+<div id="outline-container-org629b576" class="outline-2">
+<h2 id="org629b576"><span class="section-number-2">2.</span> Basics</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 Although GitLab also sells itself as a DevOps platform, both GitLab and GitHub
@@ -74,89 +74,91 @@ non-enterprise user like myself. My basic needs are:
 <li>Host code using Git. I’d prefer Mercurial, but I’ll take what I can get.
 <ul class="org-ul">
 <li>Allow browsing code. They both do the job here but pale in comparison to
-something like SourceGraph.</li>
+something like Sourcegraph.</li>
 </ul></li>
-<li>Automate workflows on Pull/Merge request for things such as building, running
+<li>Automate workflows on pull/merge requests for things such as building, running
 tests, and deploying.</li>
 <li>Facilitate feedback and contributions from others within the community.</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgf0267e4" class="outline-2">
-<h2 id="orgf0267e4"><span class="section-number-2">3.</span> Categories</h2>
+<div id="outline-container-orgd1dfc86" class="outline-2">
+<h2 id="orgd1dfc86"><span class="section-number-2">3.</span> Categories</h2>
 <div class="outline-text-2" id="text-3">
 </div>
-<div id="outline-container-orgb2a86ac" class="outline-3">
-<h3 id="orgb2a86ac"><span class="section-number-3">3.1.</span> Latency</h3>
+<div id="outline-container-org92239d5" class="outline-3">
+<h3 id="org92239d5"><span class="section-number-3">3.1.</span> Latency</h3>
 <div class="outline-text-3" id="text-3-1">
 <p>
-GitHub just feels snappier. I can’t help but get annoyed at how sluggish GitLab
+GitHub just feels snappier. I can’t help but get annoyed at how sluggishly GitLab
 presents its content. Doing a quick comparison of the code review page, I found
-that GitLab takes <code>2.5s</code> to display code, while GitHub does so in <code>1.0s</code>.
+that GitLab takes about 2.5s to display code, while GitHub does so in about 1.0s.
 </p>
 
 <p>
-Really, speed is the make or break feature for my usage. The latency GitLab
+Really, speed is the make-or-break feature for my usage. The latency GitLab
 introduces is enough time for me to get distracted. This is especially
 bothersome for the moments where I’m locked in and highly productive. Although
 I’m very sensitive to latency, others may not mind.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc400a71" class="outline-3">
-<h3 id="orgc400a71"><span class="section-number-3">3.2.</span> Community</h3>
+<div id="outline-container-orgfe53299" class="outline-3">
+<h3 id="orgfe53299"><span class="section-number-3">3.2.</span> Community</h3>
 <div class="outline-text-3" id="text-3-2">
 <p>
-Surprisingly, some of the small libraries I use have had a small amount of
+Surprisingly, a few of the small libraries I’ve written have had modest
 success in the open source community. Although I had no expectation that anyone
-would find, let alone use my libraries, it’s satisfying when it does
+would find, let alone use, my libraries, it’s satisfying when it does
 happen. It’s even better when someone contributes back a feature or two.
 </p>
 
 <p>
-GitHub’s community eclipses GitLab. Anecdotally, I’ve noticed most projects I
+GitHub’s community eclipses GitLab’s. Anecdotally, I’ve noticed most projects I
 use tend to be on GitHub. In terms of contributions, GitHub projects seem to be
 more lively as well.
 </p>
 </div>
-<div id="outline-container-orgcc53eda" class="outline-4">
-<h4 id="orgcc53eda"><span class="section-number-4">3.2.1.</span> Library Engagement Caveats</h4>
+<div id="outline-container-org944e92e" class="outline-4">
+<h4 id="org944e92e"><span class="section-number-4">3.2.1.</span> Library Engagement Caveats</h4>
 <div class="outline-text-4" id="text-3-2-1">
 <p>
 All of my libraries are on GitHub while I only have a few prototype binaries on
-GitLab. Libraries tend to attract at least a few users so it may be worth it for
+GitLab. Libraries tend to attract at least a few users, so it may be worth it for
 me to experiment by developing some libraries on GitLab to get a better sense of
-engagement. Unfortunately, my main job eats a lot of my time and energy leaving
+engagement. Unfortunately, my main job eats a lot of my time and energy, leaving
 very little for my side projects. Despite this, it does feel like the libraries
 I find on GitHub tend to have more contributors than the ones on GitLab.
 </p>
 </div>
 </div>
-<div id="outline-container-org74f90e6" class="outline-4">
-<h4 id="org74f90e6"><span class="section-number-4">3.2.2.</span> CI</h4>
-<div class="outline-text-4" id="text-3-2-2">
+</div>
+<div id="outline-container-orgd510e0c" class="outline-3">
+<h3 id="orgd510e0c"><span class="section-number-3">3.3.</span> CI</h3>
+<div class="outline-text-3" id="text-3-3">
 <p>
 The CI between GitHub and GitLab is comparable. Both allow running builds,
-lints, tests, and other checks before committing code.
+lints, tests, and other checks before merging code.
 </p>
 
 <p>
 GitHub’s implementation (GitHub Actions) involves writing YAML that can execute
 commands and import other commands. These other commands have their own open
-source ecosystem. The actions I’ve used do things like checkout repos, set up
-Rust caching, upload code coverage results, and probably a few other actions.
+source ecosystem. The actions I’ve used do things like check out repos, set up
+Rust caching, upload code coverage results, and a few other tasks.
 </p>
 
 <p>
 GitLab’s ecosystem is more bare bones. You write YAML that executes commands,
-similarly to GitHub, but unlike GitHub, there is no ecosystem of
-actions/commands to import. Unpopular opinion, but I prefer not using magical
-actions that are specific to GitHub’s platform to accomplish tasks. Despite the
-lack of reusable actions, GitLab does have better artifacts support. Artifacts
-are files that are produced by the CI. These can include anything like the
-binary build, intermediate data, or, very nicely formatted HTML reports. In
-GitLab, I enjoyed setting up several reports. My CI would build and test and
-produce several neat artifacts like
+similarly to GitHub, and while GitLab does support reusable YAML via <code>include:</code>
+templates and CI/CD Components, its ecosystem of reusable components is much
+smaller and less central than GitHub Actions’ Marketplace. Unpopular opinion,
+but I prefer not using magical actions that are specific to GitHub’s platform
+to accomplish tasks. Despite the smaller ecosystem of reusable components,
+GitLab does have better artifacts support. Artifacts are files that are
+produced by the CI. These can include anything like the binary build,
+intermediate data, or very nicely formatted HTML reports. In GitLab, I enjoyed
+having CI build, test, and generate HTML reports, such as:
 </p>
 
 <ul class="org-ul">
@@ -171,50 +173,50 @@ The CI would generate the reports and link to each report in the code review
 UI. GitHub can similarly produce artifacts, but the artifacts are hard to
 access. While GitLab HTML artifacts can be viewed directly in the browser,
 GitHub requires downloading the artifacts as a zip file, after which the files
-can be opened on the browser. GitHub has an <a href="https://github.com/actions/upload-artifact/issues/14">open issue</a> for this, maybe they’ll
+can be opened in the browser. GitHub has an <a href="https://github.com/actions/upload-artifact/issues/14">open issue</a> for this. Maybe they’ll
 get to it one day.
 </p>
 </div>
 </div>
-<div id="outline-container-orgdc7892a" class="outline-4">
-<h4 id="orgdc7892a"><span class="section-number-4">3.2.3.</span> Security &amp; Reliability</h4>
-<div class="outline-text-4" id="text-3-2-3">
+<div id="outline-container-org486bbef" class="outline-3">
+<h3 id="org486bbef"><span class="section-number-3">3.4.</span> Security &amp; Reliability</h3>
+<div class="outline-text-3" id="text-3-4">
 <p>
 I’m no expert in security or reliability. I don’t use GitHub or GitLab in my
-professional work. But as an outsider, I can’t help but to watch some of
+professional work. But as an outsider, I can’t help but watch some of
 GitLab’s wrecks from the sidelines. Some infamous incidents include GitLab
-deleting its own database (<a href="https://news.ycombinator.com/item?id=13537052">hackernews post 2017</a>) or the password exploit that
-allow you to reset anyone’s password (<a href="https://news.ycombinator.com/item?id=39159002">hackernews post 2024</a>).
+deleting its own database (<a href="https://news.ycombinator.com/item?id=13537052">Hacker News post, 2017</a>) or the password exploit that
+allowed you to reset anyone’s password (<a href="https://news.ycombinator.com/item?id=39159002">Hacker News post, 2024</a>). To be fair,
+GitHub has certainly had its own share of notable outages and security
+incidents over the years—it’s just GitLab’s wrecks that have stuck in my head.
 </p>
 </div>
 </div>
-<div id="outline-container-org5062ce7" class="outline-4">
-<h4 id="org5062ce7"><span class="section-number-4">3.2.4.</span> Features &amp; UX</h4>
-<div class="outline-text-4" id="text-3-2-4">
+<div id="outline-container-orgd29b9eb" class="outline-3">
+<h3 id="orgd29b9eb"><span class="section-number-3">3.5.</span> Features &amp; UX</h3>
+<div class="outline-text-3" id="text-3-5">
 <p>
-Overall, features &amp; UX for GitHub and GitLab are equivalent. There’s basically
-no point to this section. I have a slight preference for GitLab in many ways,
-but not enough to overcome any other deficiencies. Here’s a list of some of my
-favorite features:
+Overall, features &amp; UX for GitHub and GitLab are equivalent. I have a slight
+preference for GitLab in many ways, but not enough to overcome any other
+deficiencies. Here’s a list of some of my favorite features:
 </p>
 
 <ul class="org-ul">
 <li>Easily browsing HTML artifacts. (OK, this one is actually a big deal IMO)</li>
 <li>The GitLab sidebar looks nice. Maybe slightly clunky, but I prefer it over
 GitHub.</li>
-<li>Terminology. MergeRequest resonates with me more than PullRequest.</li>
+<li>Terminology. Merge Request resonates with me more than Pull Request.</li>
 </ul>
 </div>
 </div>
 </div>
-</div>
-<div id="outline-container-org2d37824" class="outline-2">
-<h2 id="org2d37824"><span class="section-number-2">4.</span> Conclusion</h2>
+<div id="outline-container-org0a420b8" class="outline-2">
+<h2 id="org0a420b8"><span class="section-number-2">4.</span> Conclusion</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 Both GitHub and GitLab offer similar experiences for code and CI hosting. I
-prefer GitHub due to its larger community and more responsive page loads. As the
-underdog, I hope that GitLab, or any other great hosting platform, can make
+prefer GitHub due to its larger community and more responsive page loads. I hope
+that GitLab (as the underdog), or another great hosting platform, can make
 strides to improve for solo and small open source development.
 </p>
 </div>

@@ -4,55 +4,56 @@
 
 I'm me.
 
-A software engineer at Google on the Fonts team, where I work on font
+I'm a software engineer at Google on the Fonts team, where I work on font
 infrastructure and rendering in Rust. Before that, I spent nearly a decade
 wrangling big data on Search Analytics. Outside of work, I maintain a few Rust
 audio crates and tinker with programming language implementations.
 
-** Professional Work
+* Professional Work
 
-*** Fonts @ Google
+** Fonts @ Google
 
 November 2025 - Present
 
-I've been working on fonts. I'm a fonts guy now.
+I'm a fonts guy now. Building font infrastructure and tooling, with a mix of
+Rust and open-source upstream work.
 
-*** Gigantic Data, Huge @ Google
+** Gigantic Data, Huge @ Google
 
 June 2016 - October 2025
 
-I've worked on gigantic data within Google on the Search Analytics team. It was
-fun times as I evolved from a junior engineer to an effective senior tech
-lead. In my role I:
+I on gigantic data within Google on the Search Analytics team. It was fun times
+as I evolved from a junior engineer to an effective senior tech lead. In my
+role, I:
 
 - Stared at flamegraphs and dashboards to optimize and find headroom.
 - Re-architected dataflows for efficiency and simplicity.
 - Maintained great docs to facilitate onboarding and design discussions.
-- Lead teams to deliver over-complicated software.
-- Try to understand the real problems we are trying to solve.
+- Led teams to deliver over-complicated software.
+- Focused on understanding the real problems we were trying to solve.
 
-** Hobby Work
+* Hobby Work
 
-*** Audio
+** Audio
 
-I'm a small time maintainer of a few Rust crates. They could use more care, but
+I'm a small-time maintainer of a few Rust crates. They could use more care, but
 they work well enough.
 
 - [[https://github.com/wmedrano/livi-rs][Livi]] - A library for running [[https://lv2plug.in/][LV2]] audio plugins.
 - [[https://github.com/RustAudio/rust-jack][rust-jack]] - Rust bindings for the JACK audio API. Basically the go-to
-  real-time audio/midi IO library.
-- [[https://github.com/rustaudio/wmidi][wmidi]] - MIDI encoding and decoding library for Rust.
+  real-time audio and MIDI I/O library in Rust.
+- [[https://github.com/RustAudio/wmidi][wmidi]] - MIDI encoding and decoding library for Rust.
 
-*** Programming Languages
+** Programming Languages
 
 I am working on [[https://github.com/wmedrano/szl][Sizzle]], a Scheme interpreter written in Zig. It is currently
-/usable/ and well on its way to [[https://r7rs.org/][R7RS]] small compliance. At some point, I'll
-probably tear it down and recreate it with a [[https://cranelift.dev/][cranelift]] backend for better
+/usable/ and well on its way to [[https://r7rs.org/][R7RS-small]] compliance. At some point, I'll
+probably tear it down and recreate it with a [[https://cranelift.dev/][Cranelift]] backend for better
 performance.
 
 * Contact
 
 #+ATTR_HTML: :style width:auto;
-| @@html:<img src="https://github.githubassets.com/assets/GitHub-Mark-ea2971cee799.png" style="width:16px; height:16px; vertical-align: middle;">@@ | [[https://github.com/wmedrano][wmedrano]]             |
-| @@html:<img src="https://joinmastodon.org/logos/logo-purple.svg" style="width:16px; height:16px; vertical-align: middle;">@@                      | [[https://fosstodon.org/@wmedrano][@wmedrano]]            |
+| @@html:<svg viewBox="0 0 16 16" width="16" height="16" style="vertical-align: middle;" role="img" aria-label="GitHub" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>@@ | [[https://github.com/wmedrano][wmedrano]]             |
+| @@html:<img src="https://joinmastodon.org/logos/logo-purple.svg" alt="Mastodon" style="width:16px; height:16px; vertical-align: middle;">@@                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | [[https://fosstodon.org/@wmedrano][@wmedrano]]            |
 | 📧                                                                                                                                                | will at wmedrano.dev |

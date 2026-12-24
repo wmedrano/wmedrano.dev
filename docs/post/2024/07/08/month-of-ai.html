@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Month of AI</title>
@@ -32,138 +32,136 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgbd3f8b4">1. Introduction</a></li>
-<li><a href="#orgc45d65c">2. Background</a>
+<li><a href="#orga384c57">1. Introduction</a></li>
+<li><a href="#org1d54807">2. Background</a></li>
+<li><a href="#orgdf72683">3. Round 3: What I Did</a></li>
+<li><a href="#org491f354">4. Takeaways</a>
 <ul>
-<li><a href="#org9a627d9">2.1. Round 3: What I Did</a></li>
-<li><a href="#org879950f">2.2. Takeaways</a>
-<ul>
-<li><a href="#org4f09144">2.2.1. LLMs Can Run On Lots of Hardware</a></li>
-<li><a href="#org697db80">2.2.2. Running Models is Easyish</a></li>
-<li><a href="#org010c90c">2.2.3. Model Documentation is Trash</a></li>
-<li><a href="#orgcb568b9">2.2.4. Text Vectorization Alone is Crap</a></li>
-</ul>
-</li>
+<li><a href="#orgec38249">4.1. LLMs Can Run on Lots of Hardware</a></li>
+<li><a href="#org118571d">4.2. Running Models Is Easy-ish</a></li>
+<li><a href="#orge89c599">4.3. Model Documentation Is Trash</a></li>
+<li><a href="#orgf777976">4.4. Text Vectorization Alone Is Crap</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgbd3f8b4" class="outline-2">
-<h2 id="orgbd3f8b4"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-orga384c57" class="outline-2">
+<h2 id="orga384c57"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
-Generative AI models have been on fire lately. Proponents peddle it as
-the next “internet” like revolution. Startups and big tech companies
+Generative AI has been on fire lately. Proponents peddle it as
+the next internet-like revolution. Startups and big tech companies
 can’t resist the urge to throw more money at it. Most of this has
 given me FOMO over AI. Perhaps there is something I don’t
-understand. In the latest attempt, I plugged in models from
-Huggingface, which reminded me of a more modern but janky
+understand. In my latest attempt to catch up, I plugged in models from
+Hugging Face, which reminded me of a more modern but janky
 <code>scikit-learn</code>.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc45d65c" class="outline-2">
-<h2 id="orgc45d65c"><span class="section-number-2">2.</span> Background</h2>
+<div id="outline-container-org1d54807" class="outline-2">
+<h2 id="org1d54807"><span class="section-number-2">2.</span> Background</h2>
 <div class="outline-text-2" id="text-2">
 <p>
-Round 1: In college (around 2015~2016) I messed around with some basic
-machine learning. I implemented neural networks inference and training
-in C++/Python/Julia. I plugged in several models from
-<code>scikit-learn</code>. I bred feature-selectors using genetic algorithms. I
-submitted mediocre models to Kaggle, an online machine learning
-contest platform. I even skimmed the top placement’s creative
-solutions. It was fun and all, but it was mostly the end of my machine
-learning explorations.
+Round 1: In university (around 2015–2016), I messed around with some basic
+machine learning. I implemented neural network inference and training in
+C++/Python/Julia. I plugged in several models from <code>scikit-learn</code>. I bred
+feature-selectors using genetic algorithms. I submitted mediocre models to
+Kaggle, an online machine learning contest platform. I even skimmed the top
+finishers’ creative solutions. It was fun and all, but it was mostly the end of
+my machine learning explorations.
 </p>
 
 <p>
 Round 2: Over the years I didn’t use much machine learning. If anything, I’ve
-been looking on how to reduce technological distractions around me. When GitHub
-Copilot came out for technical preview around Mid 2021, I signed up
-immediately. My expectations were low, but I was impressed by the technology and
-curious to see how well it would do. As expected, I was impressed with GitHub
-Copilot’s technical achievement. As a tool though, I found the code generation
-somewhat distracting (expected), but it was great at generating docstrings on
-all my public <code>structs</code> and <code>functions</code>, an unexpected surprise.
+been looking into how to reduce technological distractions around me. When GitHub
+Copilot came out for technical preview around mid-2021, I signed up
+immediately. My expectations were low, yet I was curious to see how well it
+would do. I ended up impressed with GitHub Copilot’s technical achievement. As a
+tool, though, I found the code generation somewhat distracting (expected), but
+it was great at generating docstrings on all my public <code>structs</code> and
+~functions~—a pleasant surprise.
 </p>
 </div>
-<div id="outline-container-org9a627d9" class="outline-3">
-<h3 id="org9a627d9"><span class="section-number-3">2.1.</span> Round 3: What I Did</h3>
-<div class="outline-text-3" id="text-2-1">
+</div>
+<div id="outline-container-orgdf72683" class="outline-2">
+<h2 id="orgdf72683"><span class="section-number-2">3.</span> Round 3: What I Did</h2>
+<div class="outline-text-2" id="text-3">
 <p>
 I delved into AI for a month or so.
 </p>
 
 <p>
-I used Huggingface’s inference API to run some models. The inference
+I used Hugging Face’s inference API to run some models. The inference
 API (<a href="https://huggingface.co/docs/api-inference/en/detailed_parameters">documentation</a>) makes it fast and easy to run models, even on
-potato hardware. However, not all model types are available using the
-inference API, I especially wanted to try the text to vector
-models. After reading the docs for downloading and running models
+potato hardware. However, not all individual models I wanted (especially
+text-to-vector models) were available on the serverless inference API.
+After reading the docs for downloading and running models
 locally, I managed to slap together a half-baked search engine. The
 final result of vector search was unimpressive.
 </p>
 
 <p>
-The next stop was running LLMs. I <code>sudo pacman -S ollama</code> my way into
-running the Phi-3 mini model. The model ran quickly and with a small
-memory footprint due to the Q4 quantization cramming 16
-bits information into just 4 bits. This breakthrough allowed me to
-even run Phi-3 mini on a Raspberry Pi 5. The next step from this, I
-ran <code>sudo pacman -S ollama-rocm</code> and the models ran faster on my
-GPU. I really did not expect this to work at all. At the largest, I
-was able to run a variant of the Codestral 22B model.
+The next stop was running LLMs. I ran <code>sudo pacman -S ollama</code> to try
+out the Phi-3 mini model. The model ran quickly and with a small
+memory footprint due to Q4 quantization lossily compressing 16-bit
+weights down to <code>4 bits per weight (plus small block metadata
+overhead). This breakthrough allowed me to
+even run Phi-3 mini on a Raspberry Pi 5. As a next step, I
+ran ~sudo pacman -S ollama-rocm</code> and the models ran faster on my
+GPU. I really did not expect this to work at all. The largest model I
+was able to run was a variant of Codestral 22B.
 </p>
 </div>
 </div>
-<div id="outline-container-org879950f" class="outline-3">
-<h3 id="org879950f"><span class="section-number-3">2.2.</span> Takeaways</h3>
-<div class="outline-text-3" id="text-2-2">
+<div id="outline-container-org491f354" class="outline-2">
+<h2 id="org491f354"><span class="section-number-2">4.</span> Takeaways</h2>
+<div class="outline-text-2" id="text-4">
 </div>
-<div id="outline-container-org4f09144" class="outline-4">
-<h4 id="org4f09144"><span class="section-number-4">2.2.1.</span> LLMs Can Run On Lots of Hardware</h4>
-<div class="outline-text-4" id="text-2-2-1">
+<div id="outline-container-orgec38249" class="outline-3">
+<h3 id="orgec38249"><span class="section-number-3">4.1.</span> LLMs Can Run on Lots of Hardware</h3>
+<div class="outline-text-3" id="text-4-1">
 <p>
 I purchased an AMD card last year expecting to do no ML work on
 it. When models were able to run on the GPU, they ran pretty well. I
-was able to run a Q4 quantized Llama 3 8B model as 80 tokens/second;
+was able to run a Q4-quantized Llama 3 8B model at 80 tokens/second;
 this is plenty fast.
 </p>
 
 <p>
 I was also able to run Phi-3 mini on the Raspberry Pi 5. Although the
-speeds were not acceptable for interactable use cases, the Pi 5 is
-usable for some small scale offline processing.
+speeds were not acceptable for interactive use cases, the Pi 5 is
+usable for some small-scale offline processing.
 </p>
 </div>
 </div>
-<div id="outline-container-org697db80" class="outline-4">
-<h4 id="org697db80"><span class="section-number-4">2.2.2.</span> Running Models is Easyish</h4>
-<div class="outline-text-4" id="text-2-2-2">
+<div id="outline-container-org118571d" class="outline-3">
+<h3 id="org118571d"><span class="section-number-3">4.2.</span> Running Models Is Easy-ish</h3>
+<div class="outline-text-3" id="text-4-2">
 <p>
-Although some of the APIs are ugly, HuggingFace has succeeded at
+Although some of the APIs are ugly, Hugging Face has succeeded at
 democratizing models. It’s easy to find models and use them out of the
 box. If even that’s too hard, plenty of companies provide an API
 endpoint that offers ML as a service.
 </p>
 </div>
 </div>
-<div id="outline-container-org010c90c" class="outline-4">
-<h4 id="org010c90c"><span class="section-number-4">2.2.3.</span> Model Documentation is Trash</h4>
-<div class="outline-text-4" id="text-2-2-3">
+<div id="outline-container-orge89c599" class="outline-3">
+<h3 id="orge89c599"><span class="section-number-3">4.3.</span> Model Documentation Is Trash</h3>
+<div class="outline-text-3" id="text-4-3">
 <blockquote>
 <p>
-MumboJumbo uses FooBar and Baz to reach SOTA performance on FizzBuzz &gt;
+MumboJumbo uses FooBar and Baz to reach SOTA performance on FizzBuzz
 eval and reaches a Big O(3.14) on Wumpus.
 </p>
 </blockquote>
 
 <p>
-Most HuggingFace model pages are terrible, especially if you aren’t
-constantly following the ML space. At the very least, HuggingFace
+Most Hugging Face model pages are terrible, especially if you aren’t
+constantly following the ML space. At the very least, Hugging Face
 forces a category on models, such as text-to-speech or
-text-generation, but my wishlist for a card:
+text-generation, but here is my wishlist for a model card:
 </p>
 
 <ul class="org-ul">
@@ -176,19 +174,18 @@ text-generation, but my wishlist for a card:
 </ul>
 </div>
 </div>
-<div id="outline-container-orgcb568b9" class="outline-4">
-<h4 id="orgcb568b9"><span class="section-number-4">2.2.4.</span> Text Vectorization Alone is Crap</h4>
-<div class="outline-text-4" id="text-2-2-4">
+<div id="outline-container-orgf777976" class="outline-3">
+<h3 id="orgf777976"><span class="section-number-3">4.4.</span> Text Vectorization Alone Is Crap</h3>
+<div class="outline-text-3" id="text-4-4">
 <p>
-Listen to any layman interview and you will hear someone jump to the
+Listen to any interview with a non-expert and you will hear someone jump to the
 brilliant idea that ML must just produce the best search. In practice,
-my search engine fell short with just sentence-to-vec. I got good
-improvements by adding keyword search + classical natural language
+my search engine fell short with just sentence embeddings. I got good
+improvements by adding keyword search and classical natural language
 processing techniques such as synonyms and stemming. A more insightful
-discussion on vector embeddings for Search can be found in Lex
-Fridman’s <a href="https://youtu.be/e-gwvmhyU7A?si=znZM8TD-9O28t0v2">interview</a> with Perplexity’s CEO.
+discussion on vector embeddings for search can be found in Lex
+Fridman’s <a href="https://youtu.be/e-gwvmhyU7A">interview</a> with Perplexity’s CEO.
 </p>
-</div>
 </div>
 </div>
 </div>

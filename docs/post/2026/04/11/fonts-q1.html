@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Fonts Q1</title>
@@ -32,64 +32,64 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgec0a995">1. Introduction</a>
+<li><a href="#org2f7e9ac">1. Introduction</a>
 <ul>
-<li><a href="#orgdf84b0e">1.1. Google Fonts</a></li>
-<li><a href="#orgf0ab333">1.2. Font Compiler</a></li>
-<li><a href="#orgea492d2">1.3. Fontations</a></li>
+<li><a href="#org4113316">1.1. Google Fonts</a></li>
+<li><a href="#org672e451">1.2. Font Compiler</a></li>
+<li><a href="#orgf09ea21">1.3. Fontations</a></li>
 </ul>
 </li>
-<li><a href="#orgee439a5">2. Accomplishments</a>
+<li><a href="#orgd18af34">2. Accomplishments</a>
 <ul>
-<li><a href="#org36bd21e">2.1. Better Gradients for Resvg+TinySkia</a>
+<li><a href="#orgcd2c54a">2.1. Better Gradients for <code>resvg</code> + <code>tiny-skia</code></a>
 <ul>
-<li><a href="#org1b5594a">2.1.1. Task</a></li>
-<li><a href="#orgb761849">2.1.2. Detour</a></li>
+<li><a href="#org0c2b3e8">2.1.1. Task</a></li>
+<li><a href="#org17c850b">2.1.2. Detour</a></li>
 </ul>
 </li>
-<li><a href="#org5b090ac">2.2. IFT - Incremental Font Transfer</a>
+<li><a href="#org7f54c35">2.2. IFT - Incremental Font Transfer</a>
 <ul>
-<li><a href="#org7563a8e">2.2.1. Background</a></li>
-<li><a href="#orge9c3139">2.2.2. Actual Deliverables</a></li>
-<li><a href="#org95f969c">2.2.3. Next</a></li>
+<li><a href="#org3de29d8">2.2.1. Background</a></li>
+<li><a href="#org7a9bbbc">2.2.2. Actual Deliverables</a></li>
+<li><a href="#org1531bbd">2.2.3. Next</a></li>
 </ul>
 </li>
-<li><a href="#orga345653">2.3. An Appreciation for Typeface</a></li>
+<li><a href="#org38e0f95">2.3. An Appreciation for Typeface</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
 <p>
-<i>(Reading time: 5-10 minutes)</i>
+<i>(Reading time: 3-5 minutes)</i>
 </p>
-<div id="outline-container-orgec0a995" class="outline-2">
-<h2 id="orgec0a995"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-org2f7e9ac" class="outline-2">
+<h2 id="org2f7e9ac"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 I just completed my first full quarter on my new team<sup><a id="fnr.startdate" class="footref" href="#fn.startdate" role="doc-backlink">1</a></sup>, the Google
-Fonts team. It went about as I expected; I learned a lot of stuff, but wish I
-had learned it all faster.
+Fonts team. It went about as I expected; I learned a lot, but I wish I had
+learned it all faster.
 </p>
 
 <p>
-So what does the Google Fonts team do? Quite a bit of random stuff here and
+So what does the Google Fonts team do? Quite a bit of varied work here and
 there, some of it internal to Google, and some of it open source. It's tricky to
-talk about the internal stuff, but I can comment on the open source efforts.
+talk about the internal work, but I can comment on the open source efforts.
 </p>
 </div>
-<div id="outline-container-orgdf84b0e" class="outline-3">
-<h3 id="orgdf84b0e"><span class="section-number-3">1.1.</span> Google Fonts</h3>
+<div id="outline-container-org4113316" class="outline-3">
+<h3 id="org4113316"><span class="section-number-3">1.1.</span> Google Fonts</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
 The easiest thing to explain under my team's purview is <a href="https://fonts.google.com/">fonts.google.com</a>. You
-have probably used this! Many websites use Google Fonts as a CDN and LLMs even
+have probably used this! Many websites use Google Fonts as a CDN, and LLMs even
 seem to default to Google Fonts as the source of fonts.
 </p>
 
 <p>
-Google Fonts lets you browse and select from a catalog of fonts. Once selected,
-you can embed the font files into your website.
+Google Fonts lets you browse and select from a catalog of fonts. Once you've
+chosen your fonts, you can embed the generated stylesheet into your website.
 </p>
 
 <div class="org-src-container">
@@ -107,7 +107,7 @@ files.
 </p>
 
 <div class="org-src-container">
-<label class="org-src-name"><span class="listing-number">Listing 2: </span>Note the use of <code>woff2</code> and <code>unicode-range</code> to serve only the required glyphs. This blog post actually only needs the <i>latin</i> range.</label><pre class="src src-css"><code><span class="org-comment-delimiter">/* </span><span class="org-comment">latin-ext</span><span class="org-comment-delimiter"> */</span>
+<label class="org-src-name"><span class="listing-number">Listing 2: </span>Note the use of <code>woff2</code> and <code>unicode-range</code> to download only the required glyph subsets. This blog post actually only needs the <i>latin</i> range.</label><pre class="src src-css"><code><span class="org-comment-delimiter">/* </span><span class="org-comment">latin-ext</span><span class="org-comment-delimiter"> */</span>
 <span class="org-builtin">@font-face</span> {
   <span class="org-css-property">font-family</span>: <span class="org-string">'Baskervville'</span>;
   <span class="org-css-property">font-style</span>: normal;
@@ -143,107 +143,105 @@ files.
 </div>
 </div>
 </div>
-<div id="outline-container-orgf0ab333" class="outline-3">
-<h3 id="orgf0ab333"><span class="section-number-3">1.2.</span> Font Compiler</h3>
+<div id="outline-container-org672e451" class="outline-3">
+<h3 id="org672e451"><span class="section-number-3">1.2.</span> Font Compiler</h3>
 <div class="outline-text-3" id="text-1-2">
 <p>
 Google maintains and develops <a href="https://github.com/googlefonts/fontc">fontc</a>, a Rust-based compiler that takes font
-sources and converts them into the binary ttf and otf files. Font sources come
-in various formats, but usually boil down to definitions for outlines, kerning,
-metadata and more. It's a lot quicker than the previous Python font compiler,
+sources and converts them into binary TTF files. Font sources come in various
+formats but usually boil down to definitions for outlines, kerning, metadata,
+and more. It's a lot quicker than the previous Python font compiler,
 <a href="https://github.com/googlefonts/fontmake">fontmake</a>, which was also developed and maintained by Google.
 </p>
 </div>
 </div>
-<div id="outline-container-orgea492d2" class="outline-3">
-<h3 id="orgea492d2"><span class="section-number-3">1.3.</span> Fontations</h3>
+<div id="outline-container-orgf09ea21" class="outline-3">
+<h3 id="orgf09ea21"><span class="section-number-3">1.3.</span> Fontations</h3>
 <div class="outline-text-3" id="text-1-3">
 <p>
 The Rust <a href="https://github.com/googlefonts/fontations">Fontations</a> libraries provide a foundation to read and write font
-data. This library is used in <code>fontc</code> as well as Skia, the 2D graphics engine
-used by Chrome, Chromium, Firefox, and Android.
+data. These libraries are used in <code>fontc</code> as well as Skia, the 2D graphics
+engine used by Chrome/Chromium, Android, and (for certain 2D canvas and fallback
+paths) Firefox.
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-orgee439a5" class="outline-2">
-<h2 id="orgee439a5"><span class="section-number-2">2.</span> Accomplishments</h2>
+<div id="outline-container-orgd18af34" class="outline-2">
+<h2 id="orgd18af34"><span class="section-number-2">2.</span> Accomplishments</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 I did a few things that are internal to Google, but most of my work has been
-open source. Since it's open source, I can actually present some of the stuff
+open source. Since it's open source, I can actually present some of the projects
 I've done.
 </p>
 </div>
-<div id="outline-container-org36bd21e" class="outline-3">
-<h3 id="org36bd21e"><span class="section-number-3">2.1.</span> Better Gradients for Resvg+TinySkia</h3>
+<div id="outline-container-orgcd2c54a" class="outline-3">
+<h3 id="orgcd2c54a"><span class="section-number-3">2.1.</span> Better Gradients for <code>resvg</code> + <code>tiny-skia</code></h3>
 <div class="outline-text-3" id="text-2-1">
 </div>
-<div id="outline-container-org1b5594a" class="outline-4">
-<h4 id="org1b5594a"><span class="section-number-4">2.1.1.</span> Task</h4>
+<div id="outline-container-org0c2b3e8" class="outline-4">
+<h4 id="org0c2b3e8"><span class="section-number-4">2.1.1.</span> Task</h4>
 <div class="outline-text-4" id="text-2-1-1">
 <p>
 My starter project was to fix <a href="https://github.com/googlefonts/sleipnir">Sleipnir</a> rendering of color fonts like emojis and
-<a href="https://fonts.google.com/specimen/Nabla?query=nabla&amp;preview.script=Latn">Nabla</a>. Sleipnir is a Rust library that can render text and icons into png or
-svg.
+<a href="https://fonts.google.com/specimen/Nabla?query=nabla&amp;preview.script=Latn">Nabla</a>. Sleipnir is a Rust library that can render text and icons into PNG or
+SVG.
 </p>
 
 <p>
 This one was quite a rabbit hole. The most important skill I picked up was
-understanding the font format. Fonts (binary ttf/otf files) are composed of
-tables. The tables define things such as outline contours, supported unicodes,
-ligatures, kerning, and lots of other stuff; it's a fairly extensible
-format. Font's can make use of any assortment of the spec to accomplish the
-goal. The spec is fairly complicated due to decades of legacy.
+understanding the font format. Fonts (binary TTF/OTF files) are composed of
+tables. The tables define things such as outline contours, supported Unicode
+code points, ligatures, kerning, and lots of other features; it's a fairly
+extensible format. Fonts can make use of any assortment of the spec to achieve
+the desired rendering. The spec is quite complicated due to decades of legacy.
 </p>
 
 <p>
 To inspect the contents of a font, you can open it with the <code>ttx</code> command from
-<a href="https://github.com/fonttools/fonttools">fonttools</a>. This produces an <code>xml</code> representation of the tables. To help me out,
-I even made an Emacs package that adds the ability to open ttf, otf, and
-woff2<sup><a id="fnr.woff2" class="footref" href="#fn.woff2" role="doc-backlink">2</a></sup> font files. Check out <a href="https://github.com/wmedrano/ttx-mode"><code>ttx-mode</code></a> if interested.
+<a href="https://github.com/fonttools/fonttools">fonttools</a>. This produces an <code>XML</code> representation of the tables. To help me out,
+I even made an Emacs package that adds the ability to open TTF, OTF, and
+WOFF2<sup><a id="fnr.woff2" class="footref" href="#fn.woff2" role="doc-backlink">2</a></sup> font files. Check out <a href="https://github.com/wmedrano/ttx-mode"><code>ttx-mode</code></a> if interested.
 </p>
 </div>
 </div>
-<div id="outline-container-orgb761849" class="outline-4">
-<h4 id="orgb761849"><span class="section-number-4">2.1.2.</span> Detour</h4>
+<div id="outline-container-org17c850b" class="outline-4">
+<h4 id="org17c850b"><span class="section-number-4">2.1.2.</span> Detour</h4>
 <div class="outline-text-4" id="text-2-1-2">
 <p>
 It turns out that getting Nabla to work was not too complicated. However,
-<code>tiny-skia</code>, the underlying 2D graphics library, did not have fully support
-Radial Gradients and was missing Sweep Gradients entirely. I originally was
-going to leave it as is, but my manager encouraged me to continue. So I ended up
-learning some math and implementing <a href="https://github.com/linebender/tiny-skia/pull/164">radial gradient</a> and <a href="https://github.com/linebender/tiny-skia/pull/166">sweep gradients</a>.
+<code>tiny-skia</code>, the underlying 2D graphics library, did not fully support radial
+gradients and was missing sweep gradients entirely. I originally was going to
+leave it as is, but my manager encouraged me to continue. So I ended up
+learning some math and implementing <a href="https://github.com/linebender/tiny-skia/pull/164">radial gradients</a> and <a href="https://github.com/linebender/tiny-skia/pull/166">sweep gradients</a>.
 </p>
 
 <p>
-What's rewarding about this is that it affects a few other users. Once <i>typst</i>
-updates their dependencies, they should have better gradients (<a href="https://github.com/typst/typst/issues/7760">issues</a>). I also
-<a href="https://github.com/linebender/resvg/pull/1014">completed</a> <i>resvg</i> integration to better render radial gradients. Both of these
+What's rewarding about this is that it affects a few other users. Once <code>typst</code>
+updates its dependencies, it should have better gradients (<a href="https://github.com/typst/typst/issues/7760">issue</a>). I also
+<a href="https://github.com/linebender/resvg/pull/1014">completed</a> <code>resvg</code> integration to better render radial gradients. Both of these
 are pretty popular open source tools.
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org5b090ac" class="outline-3">
-<h3 id="org5b090ac"><span class="section-number-3">2.2.</span> IFT - Incremental Font Transfer</h3>
+<div id="outline-container-org7f54c35" class="outline-3">
+<h3 id="org7f54c35"><span class="section-number-3">2.2.</span> IFT - Incremental Font Transfer</h3>
 <div class="outline-text-3" id="text-2-2">
 </div>
-<div id="outline-container-org7563a8e" class="outline-4">
-<h4 id="org7563a8e"><span class="section-number-4">2.2.1.</span> Background</h4>
+<div id="outline-container-org3de29d8" class="outline-4">
+<h4 id="org3de29d8"><span class="section-number-4">2.2.1.</span> Background</h4>
 <div class="outline-text-4" id="text-2-2-1">
 <p>
-The main project I should be working on at the moment is landing IFT on the
-client. IFT is a font technology that reduces the size of fonts on the web. I
-said <i>should</i> since I've spent most of this quarter procrastinating and failing
-to comprehend specs. At least I've made a bit of progress.
-</p>
-
-<p>
-IFT stands for Incremental Font Transfer. It is a font technology that
-theoretically enables more efficient transfer of fonts. My coworker, Garret, has
-been working on the spec and prototype for a while. The spec can be seen on
-<a href="https://www.w3.org/TR/IFT/">W3.org</a>.
+The main project I should be working on at the moment is landing Incremental Font
+Transfer (IFT) on the client. While <code>unicode-range</code> subsetting helps with fixed
+script ranges, it falls short for huge character sets (like CJK) and variable
+fonts. IFT is a font technology (specified on <a href="https://www.w3.org/TR/IFT/">W3.org</a>) that enables more
+efficient transfer of fonts; my coworker, Garret, has been working on the spec
+and prototype for a while. I said <i>should</i> since I've spent most of this quarter
+procrastinating and failing to comprehend specs, though I've made a bit of
+progress.
 </p>
 
 <p>
@@ -251,21 +249,21 @@ IFT requires 2 components:
 </p>
 
 <ol class="org-ol">
-<li>An IFT encoded font. This splits the font into a base font and a collection
+<li>An IFT-encoded font. This splits the font into a base font and a collection
 of patches.</li>
 <li>Client support. Clients (web browsers) must be able to request and apply the
 patches as needed.</li>
 </ol>
 
 
-<div id="orgb07fe3f" class="figure">
+<div id="org9e62bc0" class="figure">
 <p><img src="ift-encoder.svg" alt="ift-encoder.svg" class="org-svg" />
 </p>
-<p><span class="figure-number">Figure 1: </span>The encoder converts a font file into a font and its patches.</p>
+<p><span class="figure-number">Figure 1: </span>The encoder converts a font file into a base font and a set of patches.</p>
 </div>
 
 
-<div id="orgbae5322" class="figure">
+<div id="orgdd28f90" class="figure">
 <p><img src="ift-client.svg" alt="ift-client.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 2: </span>The client must download and apply the relevant patches at runtime.</p>
@@ -274,30 +272,26 @@ patches as needed.</li>
 <p>
 So why is it useful to split up a font? This is all to reduce download sizes and
 make things load quickly and more consistently. When using a font, a web page
-may not need all the glyphs (characters) or styles (italic/bold).
+may not need all the glyphs (characters) or design axes (like weight or slant
+in a variable font).
 </p>
 </div>
 </div>
-<div id="outline-container-orge9c3139" class="outline-4">
-<h4 id="orge9c3139"><span class="section-number-4">2.2.2.</span> Actual Deliverables</h4>
+<div id="outline-container-org7a9bbbc" class="outline-4">
+<h4 id="org7a9bbbc"><span class="section-number-4">2.2.2.</span> Actual Deliverables</h4>
 <div class="outline-text-4" id="text-2-2-2">
 <p>
-Well, I've been really procrastinating on IFT since it's rather
+Well, I've spent a lot of time ramping up on IFT since it's rather
 intimidating. I've read some spec, encoding code, decoding code, and Chromium
-code, but that's not really a deliverable<sup><a id="fnr.ift-progress" class="footref" href="#fn.ift-progress" role="doc-backlink">3</a></sup>.
-</p>
-
-<p>
-However, I kind of lied about not having any deliverables. At the end of the
-quarter I managed to squeeze in <code>IFT</code> support (<a href="https://github.com/fonttools/fonttools/pull/4072">PR</a>) into <code>ttx</code>. This will allow
-us to inspect the <code>IFT</code> table as human readable <code>XML</code>. This is useful for
-inspecting the patch definitions while we debug quirks of our new <code>IFT</code>
-implementation.
+code, which isn't very visible on its own<sup><a id="fnr.ift-progress" class="footref" href="#fn.ift-progress" role="doc-backlink">3</a></sup>. At the end of the
+quarter, though, I managed to squeeze <code>IFT ~ and ~IFTX</code> table support
+(<a href="https://github.com/fonttools/fonttools/pull/4072">PR</a>) into <code>ttx</code>. This will allow us to inspect those tables as human-readable
+<code>XML</code> while we debug quirks of our new IFT implementation.
 </p>
 </div>
 </div>
-<div id="outline-container-org95f969c" class="outline-4">
-<h4 id="org95f969c"><span class="section-number-4">2.2.3.</span> Next</h4>
+<div id="outline-container-org1531bbd" class="outline-4">
+<h4 id="org1531bbd"><span class="section-number-4">2.2.3.</span> Next</h4>
 <div class="outline-text-4" id="text-2-2-3">
 <p>
 My Q2 goal is to have working IFT support in the browser. This means
@@ -307,19 +301,19 @@ behind an experimental flag.
 </div>
 </div>
 </div>
-<div id="outline-container-orga345653" class="outline-3">
-<h3 id="orga345653"><span class="section-number-3">2.3.</span> An Appreciation for Typeface</h3>
+<div id="outline-container-org38e0f95" class="outline-3">
+<h3 id="org38e0f95"><span class="section-number-3">2.3.</span> An Appreciation for Typeface</h3>
 <div class="outline-text-3" id="text-2-3">
 
-<div id="org0af475e" class="figure">
+<div id="org91a7ec2" class="figure">
 <p><img src="./pooh.jpg" alt="Tuxedo Winnie the Pooh meme: regular Pooh labeled &quot;font&quot;, fancy tuxedo Pooh labeled &quot;typeface&quot;." style="width:50%;margin:auto;" />
 </p>
 </div>
 
 <p>
 I've also gained an appreciation for typeface<sup><a id="fnr.typeface" class="footref" href="#fn.typeface" role="doc-backlink">4</a></sup>. I've liked tweaking
-around the monospace font I use after I started programming. Here's where I've
-landed for now:
+the monospace font I use since I started programming. Here's where I've landed
+for now:
 </p>
 
 <table>
@@ -354,21 +348,21 @@ landed for now:
 <td class="org-left">OS</td>
 <td class="org-left">Body</td>
 <td class="org-left"><a href="https://rsms.me/inter/">Inter</a></td>
-<td class="org-left"><a href="https://rsms.me/inter/download/">rsms</a> (Rasmus)</td>
+<td class="org-left"><a href="https://rsms.me/inter/download/">rsms</a> (Rasmus Andersson)</td>
 </tr>
 
 <tr>
 <td class="org-left">OS</td>
 <td class="org-left">Terminal</td>
 <td class="org-left"><a href="http://levien.com/type/myfonts/inconsolata.html">Inconsolata</a></td>
-<td class="org-left"><a href="https://github.com/raphlinus">raphlinus</a> (<a href="https://tug.org/tc/devfund/">TUG</a> for funding)</td>
+<td class="org-left"><a href="https://github.com/raphlinus">Raph Levien</a> (<a href="https://tug.org/tc/devfund/">TUG</a> for funding)</td>
 </tr>
 
 <tr>
 <td class="org-left">OS/Blog</td>
 <td class="org-left">Code</td>
 <td class="org-left"><a href="https://github.com/tonsky/FiraCode">Fira Code</a></td>
-<td class="org-left"><a href="https://carrois.com/studio/">Carrois Type Design</a> &amp; <a href="https://github.com/tonsky">tonsky</a></td>
+<td class="org-left"><a href="https://carrois.com/studio/">Carrois Type Design</a> &amp; <a href="https://github.com/tonsky">Nikita Prokopov</a></td>
 </tr>
 
 <tr>
@@ -394,13 +388,14 @@ landed for now:
 <div id="text-footnotes">
 
 <div class="footdef"><sup><a id="fn.startdate" class="footnum" href="#fnr.startdate" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-I actually started on the team in late November, but it's a short
-quarter between all the holidays, nobody being present, and some unexpected sick
-days.
+I actually started on the team in late November, but it was a
+short quarter between all the holidays, nobody being present, and some
+unexpected sick days.
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.woff2" class="footnum" href="#fnr.woff2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-A woff2 font is just a compressed version of a font.
+A WOFF2 font applies lossless font-specific preprocessing transforms
+before Brotli compression.
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.ift-progress" class="footnum" href="#fnr.ift-progress" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
@@ -409,8 +404,8 @@ a relief, but it would be a 2026Q2 update!
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.typeface" class="footnum" href="#fnr.typeface" role="doc-backlink">4</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-Typeface is the design, for example, the Helvetica typeface. The
-font is the digital representation manifested into bytes.
+A typeface is the design—for example, Helvetica. In digital
+typography, a font is the file (bytes) that implements a typeface.
 </p></div></div>
 
 

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Building a Lisp Interpreter (in Rust) - Part 3</title>
@@ -32,51 +32,51 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org3481818">1. Introduction</a>
+<li><a href="#orgb3fa888">1. Introduction</a>
 <ul>
-<li><a href="#org5603ac1">1.1. Lambda</a></li>
+<li><a href="#orge0e212f">1.1. Lambda</a></li>
 </ul>
 </li>
-<li><a href="#orge6cd1b3">2. Design</a>
+<li><a href="#org341ff3d">2. Design</a>
 <ul>
-<li><a href="#org26bfd67">2.1. Representation</a></li>
-<li><a href="#org8d028d2">2.2. Variables</a></li>
+<li><a href="#org9a4d820">2.1. Representation</a></li>
+<li><a href="#orge1a033c">2.2. Variables</a></li>
 </ul>
 </li>
-<li><a href="#org0e443c6">3. Implementation</a>
+<li><a href="#org9872581">3. Implementation</a>
 <ul>
-<li><a href="#orgb9e7a7c">3.1. Environment</a></li>
-<li><a href="#org03cb3ea">3.2. Closures</a></li>
-<li><a href="#orgdcd3633">3.3. Creating Lambdas</a></li>
-<li><a href="#org19703e0">3.4. Evaluating Lambdas</a></li>
+<li><a href="#org72a5c29">3.1. Environment</a></li>
+<li><a href="#orgbbe9b68">3.2. Closures</a></li>
+<li><a href="#org5ff52c2">3.3. Creating Lambdas</a></li>
+<li><a href="#orgf3cef86">3.4. Evaluating Lambdas</a></li>
 </ul>
 </li>
-<li><a href="#org1fc3aaa">4. (Optional) Scoping</a></li>
-<li><a href="#org81e51b4">5. Conclusion</a></li>
+<li><a href="#org92f1783">4. (Optional) Scoping</a></li>
+<li><a href="#orgcb5e4df">5. Conclusion</a></li>
 </ul>
 </div>
 </div>
 <p>
 This is Part 3 (Lambdas) of a 3-part series.
-Reading: <a href="../../../2025/11/15/lisp-1.html">Part 1 (Parsing)</a> | <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a>
+Series: <a href="../../../2025/11/15/lisp-1.html">Part 1 (Parsing)</a> | <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a>
 </p>
-<div id="outline-container-org3481818" class="outline-2">
-<h2 id="org3481818"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-orgb3fa888" class="outline-2">
+<h2 id="orgb3fa888"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 This is the third and final part of the <code>Building a Lisp Interpreter (in Rust)</code>
-series. In parts <a href="../../../2025/11/15/lisp-1.html">1</a> and <a href="../../01/25/lisp-2.html">2</a>, we implemented the parser and <code>eval</code>.
+series. In parts <a href="../../../2025/11/15/lisp-1.html">1</a> and <a href="../../../2026/01/25/lisp-2.html">2</a>, we implemented the parser and <code>eval</code>.
 </p>
 
 <p>
 In this part, we will add user-defined functions via <code>lambda</code>.
 </p>
 </div>
-<div id="outline-container-org5603ac1" class="outline-3">
-<h3 id="org5603ac1"><span class="section-number-3">1.1.</span> Lambda</h3>
+<div id="outline-container-orge0e212f" class="outline-3">
+<h3 id="orge0e212f"><span class="section-number-3">1.1.</span> Lambda</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
-<code>lambda</code> creates a function. It takes a list of argument names followed by one
+<code>lambda</code> creates a function. It takes a list of argument names followed by zero
 or more body expressions.
 </p>
 
@@ -92,7 +92,7 @@ or more body expressions.
 <span class="org-keyword">fn</span> <span class="org-function-name">define_and_call_lambda</span>() {
     <span class="org-keyword">let</span> <span class="org-variable-name">env</span> = <span class="org-type">Environment</span>::default().with_value(<span class="org-string">"+"</span>, <span class="org-type">Val</span>::<span class="org-type">Function</span>(add));
     eval_str(<span class="org-string">"(define add (lambda (a b) (+ a b)))"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap();
-    <span class="org-preprocessor">assert_eq!</span>(eval_str(<span class="org-string">"(add 4 5)"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap(), <span class="org-type">Val</span>::<span class="org-type">Int</span>(9));
+    <span class="org-preprocessor">assert_eq!</span>(eval_str(<span class="org-string">"(add 1 2)"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap(), <span class="org-type">Val</span>::<span class="org-type">Int</span>(3));
 }
 </code></pre>
 </div>
@@ -112,7 +112,6 @@ We can also call the <code>lambda</code> immediately.
 <pre class="src src-rust"><code><span class="org-preprocessor">#[test]</span>
 <span class="org-keyword">fn</span> <span class="org-function-name">call_lambda_immediately</span>() {
     <span class="org-keyword">let</span> <span class="org-variable-name">env</span> = <span class="org-type">Environment</span>::default().with_value(<span class="org-string">"+"</span>, <span class="org-type">Val</span>::<span class="org-type">Function</span>(add));
-    eval_str(<span class="org-string">"(define y (+ 1 2 3))"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap();
     <span class="org-preprocessor">assert_eq!</span>(eval_str(<span class="org-string">"((lambda (a b) (+ a b)) 1 2)"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap(), <span class="org-type">Val</span>::<span class="org-type">Int</span>(3));
 }
 </code></pre>
@@ -135,25 +134,25 @@ We can also create a <code>lambda</code> that creates a <code>lambda</code>.
     <span class="org-keyword">let</span> <span class="org-variable-name">env</span> = <span class="org-type">Environment</span>::default().with_value(<span class="org-string">"+"</span>, <span class="org-type">Val</span>::<span class="org-type">Function</span>(add));
     eval_str(<span class="org-string">"(define adder (lambda (x) (lambda (y) (+ x y))))"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap();
     eval_str(<span class="org-string">"(define add-10 (adder 10))"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap();
-    <span class="org-preprocessor">assert_eq!</span>(eval_str(<span class="org-string">"(add-10 4)"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap(), <span class="org-type">Val</span>::<span class="org-type">Int</span>(14));
+    <span class="org-preprocessor">assert_eq!</span>(eval_str(<span class="org-string">"(add-10 5)"</span>, <span class="org-rust-ampersand">&amp;</span>env).unwrap(), <span class="org-type">Val</span>::<span class="org-type">Int</span>(15));
 }
 </code></pre>
 </div>
 </div>
 </div>
 </div>
-<div id="outline-container-orge6cd1b3" class="outline-2">
-<h2 id="orge6cd1b3"><span class="section-number-2">2.</span> Design</h2>
+<div id="outline-container-org341ff3d" class="outline-2">
+<h2 id="org341ff3d"><span class="section-number-2">2.</span> Design</h2>
 <div class="outline-text-2" id="text-2">
 </div>
-<div id="outline-container-org26bfd67" class="outline-3">
-<h3 id="org26bfd67"><span class="section-number-3">2.1.</span> Representation</h3>
+<div id="outline-container-org9a4d820" class="outline-3">
+<h3 id="org9a4d820"><span class="section-number-3">2.1.</span> Representation</h3>
 <div class="outline-text-3" id="text-2-1">
 <p>
-Lambdas are regular old objects like integers and &hellip; the Rust based functions
+Lambdas are regular old objects like integers and &hellip; the Rust-based functions
 we already have. We will create a new variant within <code>Val</code> to reference our new
-<code>Lambda</code> struct. The Lambda will store the <b><b>arguments</b></b> and the <b><b>code</b></b>
-associated with the lambda.
+<code>Lambda</code> struct. The lambda will store the <b>arguments</b> and the <b>code</b> associated
+with the lambda.
 </p>
 
 <div class="org-src-container">
@@ -165,24 +164,24 @@ associated with the lambda.
 </div>
 </div>
 </div>
-<div id="outline-container-org8d028d2" class="outline-3">
-<h3 id="org8d028d2"><span class="section-number-3">2.2.</span> Variables</h3>
+<div id="outline-container-orge1a033c" class="outline-3">
+<h3 id="orge1a033c"><span class="section-number-3">2.2.</span> Variables</h3>
 <div class="outline-text-3" id="text-2-2">
 <p>
-Our Lisp interpreter is able to reference values within then <code>Environment</code>
+Our Lisp interpreter is able to reference values within the <code>Environment</code>
 through a call to <code>eval</code>. Within a lambda call, the arguments are part of the
 environment. However, so is the parent global environment. In the case of nested
-lambda, a lambda's lambda parent can also be in scope.
+lambdas, an enclosing lambda's environment can also be in scope.
 </p>
 
 <p>
 To do this, we will create a new <code>Environment</code> to store our arguments and local
-variables. However, the <code>Environment</code> can also fallback to a parent
+variables. However, the <code>Environment</code> can also fall back to a parent
 <code>Environment</code> to retrieve variables.
 </p>
 
 
-<div id="org1db095a" class="figure">
+<div id="orgd5dcd34" class="figure">
 <p><img src="env.svg" alt="env.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 1: </span>Looking up a variable checks each environment in turn, ending at the global one.</p>
@@ -190,18 +189,20 @@ variables. However, the <code>Environment</code> can also fallback to a parent
 </div>
 </div>
 </div>
-<div id="outline-container-org0e443c6" class="outline-2">
-<h2 id="org0e443c6"><span class="section-number-2">3.</span> Implementation</h2>
+<div id="outline-container-org9872581" class="outline-2">
+<h2 id="org9872581"><span class="section-number-2">3.</span> Implementation</h2>
 <div class="outline-text-2" id="text-3">
 </div>
-<div id="outline-container-orgb9e7a7c" class="outline-3">
-<h3 id="orgb9e7a7c"><span class="section-number-3">3.1.</span> Environment</h3>
+<div id="outline-container-org72a5c29" class="outline-3">
+<h3 id="org72a5c29"><span class="section-number-3">3.1.</span> Environment</h3>
 <div class="outline-text-3" id="text-3-1">
 <p>
 <code>Environment</code> will keep its existing getters and setters, with updates to use
-the new hashmap storage.. We will be adding <code>create_child</code> which will return a
+the new hashmap storage. We will be adding <code>create_child</code> which will return a
 new environment that references <code>&amp;self</code> as a parent. To store the references, we
-will use <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>'s single-threaded cousin, <code>Rc&lt;RefCell&lt;T&gt;&gt;</code>.
+will use <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>'s single-threaded cousin, <code>Rc&lt;RefCell&lt;T&gt;&gt;</code>. Because of
+this interior mutability, <code>eval</code>, <code>eval_str</code>, and <code>Environment::set</code> now take
+<code>&amp;Environment</code> instead of <code>&amp;mut Environment</code> as in Part 2.
 </p>
 
 <div class="org-src-container">
@@ -268,8 +269,8 @@ reuse the reference.
 </div>
 </div>
 </div>
-<div id="outline-container-org03cb3ea" class="outline-3">
-<h3 id="org03cb3ea"><span class="section-number-3">3.2.</span> Closures</h3>
+<div id="outline-container-orgbbe9b68" class="outline-3">
+<h3 id="orgbbe9b68"><span class="section-number-3">3.2.</span> Closures</h3>
 <div class="outline-text-3" id="text-3-2">
 <p>
 In our example, we created a lambda that referenced its parent <code>Environment</code>.
@@ -283,16 +284,16 @@ In our example, we created a lambda that referenced its parent <code>Environment
 </div>
 
 <p>
-The inner <code>(lambda (y) (+ x y))</code> refers to the variable <code>x</code> which, is defined in
+The inner <code>(lambda (y) (+ x y))</code> refers to the variable <code>x</code>, which is defined in
 its parent <code>Environment</code>. When we create a lambda, we will capture the current
 environment.
 </p>
 
 
-<div id="org583184a" class="figure">
+<div id="org53fbdfc" class="figure">
 <p><img src="env2.svg" alt="env2.svg" class="org-svg" />
 </p>
-<p><span class="figure-number">Figure 2: </span>Each lambda captures the environment it was created in as its parent.</p>
+<p><span class="figure-number">Figure 2: </span>Each lambda captures the environment it was created in as its parent (arrows here point from parent to child, the reverse of the lookup diagram above).</p>
 </div>
 
 <p>
@@ -309,9 +310,10 @@ This makes our final <code>Val</code> and <code>Lambda</code> values be:
     <span class="org-type">List</span>(<span class="org-type">Vec</span>&lt;<span class="org-type">Val</span>&gt;),
     <span class="org-type">Function</span>(<span class="org-type">Function</span>),
     <span class="org-type">Lambda</span>(<span class="org-type">Lambda</span>),
+    <span class="org-type">Undefined</span>,
 }
 
-<span class="org-preprocessor">#[derive(Clone, PartialEq)]</span>
+<span class="org-preprocessor">#[derive(Clone, Debug, PartialEq)]</span>
 <span class="org-keyword">pub</span> <span class="org-keyword">struct</span> <span class="org-type">Lambda</span> {
     <span class="org-variable-name">args</span>: <span class="org-type">Vec</span>&lt;<span class="org-type">String</span>&gt;,
     <span class="org-variable-name">exprs</span>: <span class="org-type">Vec</span>&lt;<span class="org-type">Val</span>&gt;,
@@ -321,17 +323,17 @@ This makes our final <code>Val</code> and <code>Lambda</code> values be:
 </div>
 </div>
 </div>
-<div id="outline-container-orgdcd3633" class="outline-3">
-<h3 id="orgdcd3633"><span class="section-number-3">3.3.</span> Creating Lambdas</h3>
+<div id="outline-container-org5ff52c2" class="outline-3">
+<h3 id="org5ff52c2"><span class="section-number-3">3.3.</span> Creating Lambdas</h3>
 <div class="outline-text-3" id="text-3-3">
 <p>
-Lambda creation will use the same codepath as our other special forms, "if" and
-"define".
+Lambda creation will use the same code path as our other special forms, <code>if</code> and
+<code>define</code>.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-rust"><code>...
-    <span class="org-comment-delimiter">// </span><span class="org-comment">Handle special forms
+<pre class="src src-rust"><code><span class="org-comment-delimiter">// </span><span class="org-comment">...
+</span>    <span class="org-comment-delimiter">// </span><span class="org-comment">Handle special forms
 </span>    <span class="org-keyword">if</span> <span class="org-keyword">let</span> <span class="org-type">Val</span>::<span class="org-type">Symbol</span>(s) = func_expr {
         <span class="org-keyword">match</span> s.as_str() {
             <span class="org-string">"if"</span> =&gt; <span class="org-keyword">return</span> eval_if(arg_vals, env),
@@ -377,8 +379,8 @@ as is in the body.
 </div>
 </div>
 </div>
-<div id="outline-container-org19703e0" class="outline-3">
-<h3 id="org19703e0"><span class="section-number-3">3.4.</span> Evaluating Lambdas</h3>
+<div id="outline-container-orgf3cef86" class="outline-3">
+<h3 id="orgf3cef86"><span class="section-number-3">3.4.</span> Evaluating Lambdas</h3>
 <div class="outline-text-3" id="text-3-4">
 <p>
 To actually allow calling Lambdas, we will hook into the same spot as
@@ -446,6 +448,12 @@ We probably should have done this earlier, but we introduce an
 <div class="org-src-container">
 <pre class="src src-rust"><code><span class="org-keyword">impl</span> <span class="org-type">Lambda</span> {
     <span class="org-keyword">pub</span> <span class="org-keyword">fn</span> <span class="org-function-name">eval</span>(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">self</span>, <span class="org-variable-name">args</span>: <span class="org-rust-ampersand">&amp;</span>[<span class="org-type">Val</span>]) -&gt; <span class="org-type">Result</span>&lt;<span class="org-type">Val</span>, <span class="org-type">Error</span>&gt; {
+        <span class="org-keyword">if</span> <span class="org-keyword">self</span>.args.len() != args.len() {
+            <span class="org-keyword">return</span> <span class="org-type">Err</span>(<span class="org-type">Error</span>::<span class="org-type">WrongArity</span> {
+                <span class="org-variable-name">expected</span>: <span class="org-keyword">self</span>.args.len(),
+                <span class="org-variable-name">got</span>: args.len(),
+            });
+        }
         <span class="org-keyword">let</span> <span class="org-variable-name">bindings</span> = <span class="org-keyword">self</span>.args.iter().cloned().zip(args.iter().cloned());
         <span class="org-keyword">let</span> <span class="org-variable-name">env</span> = <span class="org-keyword">self</span>.env.create_child(bindings);
         <span class="org-keyword">let</span> <span class="org-keyword">mut</span> <span class="org-variable-name">res</span> = <span class="org-type">Val</span>::<span class="org-type">Undefined</span>;
@@ -460,8 +468,8 @@ We probably should have done this earlier, but we introduce an
 </div>
 </div>
 </div>
-<div id="outline-container-org1fc3aaa" class="outline-2">
-<h2 id="org1fc3aaa"><span class="section-number-2">4.</span> (Optional) Scoping</h2>
+<div id="outline-container-org92f1783" class="outline-2">
+<h2 id="org92f1783"><span class="section-number-2">4.</span> (Optional) Scoping</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 Our Lisp implements <b>lexical scoping</b>, also known as the correct
@@ -469,7 +477,7 @@ scoping. However, there is a tempting mistake when implementing variable retriev
 </p>
 
 <p>
-<code>eval</code> takes an <code>env</code> parameter that is passed it along everywhere. When adding
+<code>eval</code> takes an <code>env</code> parameter that is passed along everywhere. When adding
 lambda, the natural extension is to reuse that <code>env</code> and pass it to
 <code>Lambda::eval</code> as well. This leads to <b>dynamic scoping</b>, where a lambda inherits
 the <i>caller's</i> environment instead of the environment it was <i>defined</i> in.
@@ -482,6 +490,12 @@ Here is the <code>eval</code> code using the available <code>env</code> instead 
 <div class="org-src-container">
 <pre class="src src-rust"><code><span class="org-keyword">impl</span> <span class="org-type">Lambda</span> {
     <span class="org-keyword">pub</span> <span class="org-keyword">fn</span> <span class="org-function-name">eval</span>(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">self</span>, <span class="org-variable-name">env</span>: <span class="org-rust-ampersand">&amp;</span><span class="org-type">Environment</span>, <span class="org-variable-name">args</span>: <span class="org-rust-ampersand">&amp;</span>[<span class="org-type">Val</span>]) -&gt; <span class="org-type">Result</span>&lt;<span class="org-type">Val</span>, <span class="org-type">Error</span>&gt; {
+        <span class="org-keyword">if</span> <span class="org-keyword">self</span>.args.len() != args.len() {
+            <span class="org-keyword">return</span> <span class="org-type">Err</span>(<span class="org-type">Error</span>::<span class="org-type">WrongArity</span> {
+                <span class="org-variable-name">expected</span>: <span class="org-keyword">self</span>.args.len(),
+                <span class="org-variable-name">got</span>: args.len(),
+            });
+        }
         <span class="org-keyword">let</span> <span class="org-variable-name">bindings</span> = <span class="org-keyword">self</span>.args.iter().cloned().zip(args.iter().cloned());
         <span class="org-keyword">let</span> <span class="org-variable-name">env</span> = env.create_child(bindings);
         <span class="org-keyword">let</span> <span class="org-keyword">mut</span> <span class="org-variable-name">res</span> = <span class="org-type">Val</span>::<span class="org-type">Undefined</span>;
@@ -507,7 +521,7 @@ Here is the <code>eval</code> code using the available <code>env</code> instead 
 
 <p>
 With <b>dynamic scoping</b>, <code>shadow-x</code> creates an environment where the argument <code>x</code>
-is bound to <code>99</code>.  When it calls <code>get-x</code>, the environment within <code>shadow-x</code> is
+is bound to <code>99</code>. When it calls <code>get-x</code>, the environment within <code>shadow-x</code> is
 used, so <code>get-x</code> returns <code>99</code>.
 </p>
 
@@ -526,30 +540,30 @@ unit tests.
 </p>
 
 <p>
-Scheme R7RS allows opting into dynamic scoping for some values. This is under
-"parameters".
+Scheme R7RS allows opting into dynamic scoping for some values via a feature
+called <b>parameters</b>.
 </p>
 
 <div class="org-src-container">
 <pre class="src src-scheme"><code><span class="org-comment-delimiter">;; </span><span class="org-comment">Define a parameter that will use dynamic scoping.
 </span>(<span class="org-keyword">define</span> <span class="org-function-name">my-param</span> (make-parameter 10))
+(<span class="org-keyword">define</span> <span class="org-function-name">print-param</span> (<span class="org-keyword">lambda</span> () (display (my-param)) (newline)))
 
 <span class="org-comment-delimiter">;; </span><span class="org-comment">Can be called as a function to retrieve its value.
-</span>(display (my-param)) <span class="org-comment-delimiter">;; </span><span class="org-comment">Outputs: 10
-</span>(newline)
-
-<span class="org-comment-delimiter">;; </span><span class="org-comment">Can use the parameterize form to set the value within the scope.
+</span>(print-param) <span class="org-comment-delimiter">;; </span><span class="org-comment">Outputs: 10
+</span>
+<span class="org-comment-delimiter">;; </span><span class="org-comment">parameterize overrides the value for the dynamic extent of its body,
+</span><span class="org-comment-delimiter">;; </span><span class="org-comment">even inside functions called from within it.
 </span>(<span class="org-keyword">parameterize</span> ((my-param 20))
-  (display (my-param))) <span class="org-comment-delimiter">;; </span><span class="org-comment">Outputs: 20
-</span>(newline)
-
-(display (my-param)) <span class="org-comment-delimiter">;; </span><span class="org-comment">Outputs: 10 (back to original)</span>
+  (print-param)) <span class="org-comment-delimiter">;; </span><span class="org-comment">Outputs: 20
+</span>
+(print-param) <span class="org-comment-delimiter">;; </span><span class="org-comment">Outputs: 10 (back to original)</span>
 </code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-org81e51b4" class="outline-2">
-<h2 id="org81e51b4"><span class="section-number-2">5.</span> Conclusion</h2>
+<div id="outline-container-orgcb5e4df" class="outline-2">
+<h2 id="orgcb5e4df"><span class="section-number-2">5.</span> Conclusion</h2>
 <div class="outline-text-2" id="text-5">
 <p>
 With <code>lambda</code>, our interpreter is complete. The final interpreter can handle

@@ -2,7 +2,7 @@
 #+date: <2026-04-11 Sat>
 #+author: Will S. Medrano
 
-/(Reading time: 5-10 minutes)/
+/(Reading time: 3-5 minutes)/
 
 * Introduction
 :PROPERTIES:
@@ -11,12 +11,12 @@
 
 
 I just completed my first full quarter on my new team[fn:startdate], the Google
-Fonts team. It went about as I expected; I learned a lot of stuff, but wish I
-had learned it all faster.
+Fonts team. It went about as I expected; I learned a lot, but I wish I had
+learned it all faster.
 
-So what does the Google Fonts team do? Quite a bit of random stuff here and
+So what does the Google Fonts team do? Quite a bit of varied work here and
 there, some of it internal to Google, and some of it open source. It's tricky to
-talk about the internal stuff, but I can comment on the open source efforts.
+talk about the internal work, but I can comment on the open source efforts.
 
 ** Google Fonts
 :PROPERTIES:
@@ -24,11 +24,11 @@ talk about the internal stuff, but I can comment on the open source efforts.
 :END:
 
 The easiest thing to explain under my team's purview is [[https://fonts.google.com/][fonts.google.com]]. You
-have probably used this! Many websites use Google Fonts as a CDN and LLMs even
+have probably used this! Many websites use Google Fonts as a CDN, and LLMs even
 seem to default to Google Fonts as the source of fonts.
 
-Google Fonts lets you browse and select from a catalog of fonts. Once selected,
-you can embed the font files into your website.
+Google Fonts lets you browse and select from a catalog of fonts. Once you've
+chosen your fonts, you can embed the generated stylesheet into your website.
 
 #+CAPTION: Google Fonts Embed
 #+BEGIN_SRC html
@@ -42,7 +42,7 @@ hosting. No need to download and serve the fonts. If you look at the generated
 CSS, you can see how the serving is optimized compared to serving simple static
 files.
 
-#+CAPTION: Note the use of =woff2= and =unicode-range= to serve only the required glyphs. This blog post actually only needs the /latin/ range.
+#+CAPTION: Note the use of ~woff2~ and ~unicode-range~ to download only the required glyph subsets. This blog post actually only needs the /latin/ range.
 #+BEGIN_SRC css
 /* latin-ext */
 @font-face {
@@ -84,9 +84,9 @@ files.
 :END:
 
 Google maintains and develops [[https://github.com/googlefonts/fontc][fontc]], a Rust-based compiler that takes font
-sources and converts them into the binary ttf and otf files. Font sources come
-in various formats, but usually boil down to definitions for outlines, kerning,
-metadata and more. It's a lot quicker than the previous Python font compiler,
+sources and converts them into binary TTF files. Font sources come in various
+formats but usually boil down to definitions for outlines, kerning, metadata,
+and more. It's a lot quicker than the previous Python font compiler,
 [[https://github.com/googlefonts/fontmake][fontmake]], which was also developed and maintained by Google.
 
 ** Fontations
@@ -95,8 +95,9 @@ metadata and more. It's a lot quicker than the previous Python font compiler,
 :END:
 
 The Rust [[https://github.com/googlefonts/fontations][Fontations]] libraries provide a foundation to read and write font
-data. This library is used in =fontc= as well as Skia, the 2D graphics engine
-used by Chrome, Chromium, Firefox, and Android.
+data. These libraries are used in ~fontc~ as well as Skia, the 2D graphics
+engine used by Chrome/Chromium, Android, and (for certain 2D canvas and fallback
+paths) Firefox.
 
 * Accomplishments
 :PROPERTIES:
@@ -104,10 +105,10 @@ used by Chrome, Chromium, Firefox, and Android.
 :END:
 
 I did a few things that are internal to Google, but most of my work has been
-open source. Since it's open source, I can actually present some of the stuff
+open source. Since it's open source, I can actually present some of the projects
 I've done.
 
-** Better Gradients for Resvg+TinySkia
+** Better Gradients for ~resvg~ + ~tiny-skia~
 :PROPERTIES:
 :ID:       44143173-9bff-4337-8cf8-9a6edcad2636
 :END:
@@ -118,20 +119,20 @@ I've done.
 :END:
 
 My starter project was to fix [[https://github.com/googlefonts/sleipnir][Sleipnir]] rendering of color fonts like emojis and
-[[https://fonts.google.com/specimen/Nabla?query=nabla&preview.script=Latn][Nabla]]. Sleipnir is a Rust library that can render text and icons into png or
-svg.
+[[https://fonts.google.com/specimen/Nabla?query=nabla&preview.script=Latn][Nabla]]. Sleipnir is a Rust library that can render text and icons into PNG or
+SVG.
 
 This one was quite a rabbit hole. The most important skill I picked up was
-understanding the font format. Fonts (binary ttf/otf files) are composed of
-tables. The tables define things such as outline contours, supported unicodes,
-ligatures, kerning, and lots of other stuff; it's a fairly extensible
-format. Font's can make use of any assortment of the spec to accomplish the
-goal. The spec is fairly complicated due to decades of legacy.
+understanding the font format. Fonts (binary TTF/OTF files) are composed of
+tables. The tables define things such as outline contours, supported Unicode
+code points, ligatures, kerning, and lots of other features; it's a fairly
+extensible format. Fonts can make use of any assortment of the spec to achieve
+the desired rendering. The spec is quite complicated due to decades of legacy.
 
-To inspect the contents of a font, you can open it with the =ttx= command from
-[[https://github.com/fonttools/fonttools][fonttools]]. This produces an =xml= representation of the tables. To help me out,
-I even made an Emacs package that adds the ability to open ttf, otf, and
-woff2[fn:woff2] font files. Check out [[https://github.com/wmedrano/ttx-mode][=ttx-mode=]] if interested.
+To inspect the contents of a font, you can open it with the ~ttx~ command from
+[[https://github.com/fonttools/fonttools][fonttools]]. This produces an ~XML~ representation of the tables. To help me out,
+I even made an Emacs package that adds the ability to open TTF, OTF, and
+WOFF2[fn:woff2] font files. Check out [[https://github.com/wmedrano/ttx-mode][~ttx-mode~]] if interested.
 
 *** Detour
 :PROPERTIES:
@@ -139,14 +140,14 @@ woff2[fn:woff2] font files. Check out [[https://github.com/wmedrano/ttx-mode][=t
 :END:
 
 It turns out that getting Nabla to work was not too complicated. However,
-=tiny-skia=, the underlying 2D graphics library, did not have fully support
-Radial Gradients and was missing Sweep Gradients entirely. I originally was
-going to leave it as is, but my manager encouraged me to continue. So I ended up
-learning some math and implementing [[https://github.com/linebender/tiny-skia/pull/164][radial gradient]] and [[https://github.com/linebender/tiny-skia/pull/166][sweep gradients]].
+~tiny-skia~, the underlying 2D graphics library, did not fully support radial
+gradients and was missing sweep gradients entirely. I originally was going to
+leave it as is, but my manager encouraged me to continue. So I ended up
+learning some math and implementing [[https://github.com/linebender/tiny-skia/pull/164][radial gradients]] and [[https://github.com/linebender/tiny-skia/pull/166][sweep gradients]].
 
-What's rewarding about this is that it affects a few other users. Once /typst/
-updates their dependencies, they should have better gradients ([[https://github.com/typst/typst/issues/7760][issues]]). I also
-[[https://github.com/linebender/resvg/pull/1014][completed]] /resvg/ integration to better render radial gradients. Both of these
+What's rewarding about this is that it affects a few other users. Once ~typst~
+updates its dependencies, it should have better gradients ([[https://github.com/typst/typst/issues/7760][issue]]). I also
+[[https://github.com/linebender/resvg/pull/1014][completed]] ~resvg~ integration to better render radial gradients. Both of these
 are pretty popular open source tools.
 
 
@@ -160,19 +161,18 @@ are pretty popular open source tools.
 :ID:       5bb31103-5b81-476f-a9d3-079015baac71
 :END:
 
-The main project I should be working on at the moment is landing IFT on the
-client. IFT is a font technology that reduces the size of fonts on the web. I
-said /should/ since I've spent most of this quarter procrastinating and failing
-to comprehend specs. At least I've made a bit of progress.
-
-IFT stands for Incremental Font Transfer. It is a font technology that
-theoretically enables more efficient transfer of fonts. My coworker, Garret, has
-been working on the spec and prototype for a while. The spec can be seen on
-[[https://www.w3.org/TR/IFT/][W3.org]].
+The main project I should be working on at the moment is landing Incremental Font
+Transfer (IFT) on the client. While ~unicode-range~ subsetting helps with fixed
+script ranges, it falls short for huge character sets (like CJK) and variable
+fonts. IFT is a font technology (specified on [[https://www.w3.org/TR/IFT/][W3.org]]) that enables more
+efficient transfer of fonts; my coworker, Garret, has been working on the spec
+and prototype for a while. I said /should/ since I've spent most of this quarter
+procrastinating and failing to comprehend specs, though I've made a bit of
+progress.
 
 IFT requires 2 components:
 
-1. An IFT encoded font. This splits the font into a base font and a collection
+1. An IFT-encoded font. This splits the font into a base font and a collection
    of patches.
 2. Client support. Clients (web browsers) must be able to request and apply the
    patches as needed.
@@ -196,7 +196,7 @@ digraph IFT {
 }
 #+END_SRC
 
-#+CAPTION: The encoder converts a font file into a font and its patches.
+#+CAPTION: The encoder converts a font file into a base font and a set of patches.
 #+RESULTS:
 [[file:ift-encoder.svg]]
 
@@ -235,22 +235,20 @@ digraph IFTClient {
 
 So why is it useful to split up a font? This is all to reduce download sizes and
 make things load quickly and more consistently. When using a font, a web page
-may not need all the glyphs (characters) or styles (italic/bold).
+may not need all the glyphs (characters) or design axes (like weight or slant
+in a variable font).
 
 *** Actual Deliverables
 :PROPERTIES:
 :ID:       0894041b-86cb-4551-818e-95c382fee073
 :END:
 
-Well, I've been really procrastinating on IFT since it's rather
+Well, I've spent a lot of time ramping up on IFT since it's rather
 intimidating. I've read some spec, encoding code, decoding code, and Chromium
-code, but that's not really a deliverable[fn:ift-progress].
-
-However, I kind of lied about not having any deliverables. At the end of the
-quarter I managed to squeeze in =IFT= support ([[https://github.com/fonttools/fonttools/pull/4072][PR]]) into =ttx=. This will allow
-us to inspect the =IFT= table as human readable =XML=. This is useful for
-inspecting the patch definitions while we debug quirks of our new =IFT=
-implementation.
+code, which isn't very visible on its own[fn:ift-progress]. At the end of the
+quarter, though, I managed to squeeze ~IFT ~ and ~IFTX~ table support
+([[https://github.com/fonttools/fonttools/pull/4072][PR]]) into ~ttx~. This will allow us to inspect those tables as human-readable
+~XML~ while we debug quirks of our new IFT implementation.
 
 *** Next
 :PROPERTIES:
@@ -270,15 +268,15 @@ behind an experimental flag.
 [[./pooh.jpg]]
 
 I've also gained an appreciation for typeface[fn:typeface]. I've liked tweaking
-around the monospace font I use after I started programming. Here's where I've
-landed for now:
+the monospace font I use since I started programming. Here's where I've landed
+for now:
 
 | Context | Purpose   | Typeface     | Designer                         |
 |---------+-----------+--------------+----------------------------------|
 | OS      | Interface | [[https://indestructibletype.com/Jost.html][Jost*]]        | [[https://indestructibletype.com/BuyJost.html][indestructible type*]] (Owen Earl) |
-| OS      | Body      | [[https://rsms.me/inter/][Inter]]        | [[https://rsms.me/inter/download/][rsms]] (Rasmus)                    |
-| OS      | Terminal  | [[http://levien.com/type/myfonts/inconsolata.html][Inconsolata]]  | [[https://github.com/raphlinus][raphlinus]] ([[https://tug.org/tc/devfund/][TUG]] for funding)      |
-| OS/Blog | Code      | [[https://github.com/tonsky/FiraCode][Fira Code]]    | [[https://carrois.com/studio/][Carrois Type Design]] & [[https://github.com/tonsky][tonsky]]     |
+| OS      | Body      | [[https://rsms.me/inter/][Inter]]        | [[https://rsms.me/inter/download/][rsms]] (Rasmus Andersson)          |
+| OS      | Terminal  | [[http://levien.com/type/myfonts/inconsolata.html][Inconsolata]]  | [[https://github.com/raphlinus][Raph Levien]] ([[https://tug.org/tc/devfund/][TUG]] for funding)    |
+| OS/Blog | Code      | [[https://github.com/tonsky/FiraCode][Fira Code]]    | [[https://carrois.com/studio/][Carrois Type Design]] & [[https://github.com/tonsky][Nikita Prokopov]] |
 | Blog    | Header    | [[https://anrt-nancy.fr/en/fonts/baskervville][Baskervville]] | [[https://anrt-nancy.fr/en][ANRT]] ([[https://www.rosaliewagner.com/][Rosalie Wagner]], on [[https://ko-fi.com/rosaliewagner][ko-fi]])  |
 | Blog    | Body      | [[https://philatype.com/sen][Sen]]          | [[https://philatype.com/][PHILATYPE]] (Kosal Sen)            |
 
@@ -287,14 +285,15 @@ landed for now:
 :ID:       94bb74e4-b31a-4b91-bc53-55343586c83d
 :END:
 
-[fn:startdate] I actually started on the team in late November, but it's a short
-quarter between all the holidays, nobody being present, and some unexpected sick
-days.
+[fn:startdate] I actually started on the team in late November, but it was a
+short quarter between all the holidays, nobody being present, and some
+unexpected sick days.
 
-[fn:woff2] A woff2 font is just a compressed version of a font.
+[fn:woff2] A WOFF2 font applies lossless font-specific preprocessing transforms
+before Brotli compression.
 
 [fn:ift-progress] At the time this was written, my grasp is a lot better. That's
 a relief, but it would be a 2026Q2 update!
 
-[fn:typeface] Typeface is the design, for example, the Helvetica typeface. The
-font is the digital representation manifested into bytes.
+[fn:typeface] A typeface is the design—for example, Helvetica. In digital
+typography, a font is the file (bytes) that implements a typeface.

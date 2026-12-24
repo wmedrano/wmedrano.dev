@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Building a Lisp Interpreter (in Rust) - Part 1</title>
@@ -32,22 +32,18 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org21282b8">1. Part 1: Parsing</a>
+<li><a href="#org1e6653c">1. Why Lisp</a></li>
+<li><a href="#org75259d0">2. Goal</a></li>
+<li><a href="#org5fbecd7">3. Representing Lisp Data</a>
 <ul>
-<li><a href="#orgab09461">1.1. Why Lisp</a></li>
+<li><a href="#org80745e1">3.1. Lists</a></li>
+<li><a href="#org0278561">3.2. Final Design</a></li>
 </ul>
 </li>
-<li><a href="#org210554b">2. Goal</a></li>
-<li><a href="#org16ea7b0">3. Representing Lisp Data</a>
+<li><a href="#org0211c38">4. Parsing</a>
 <ul>
-<li><a href="#org37ef2ae">3.1. Lists</a></li>
-<li><a href="#org50eb993">3.2. Final Design</a></li>
-</ul>
-</li>
-<li><a href="#orgbfa1bda">4. Parsing</a>
-<ul>
-<li><a href="#org4990d3e">4.1. Tokenization</a></li>
-<li><a href="#orgd709032">4.2. Reading</a></li>
+<li><a href="#orgb89ced0">4.1. Tokenization</a></li>
+<li><a href="#orgae4d3dd">4.2. Reading</a></li>
 </ul>
 </li>
 </ul>
@@ -55,15 +51,11 @@
 </div>
 <p>
 This is Part 1 (Parsing) of a 3-part series.
-Reading: <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a> | <a href="../../../2026/02/21/lisp-3.html">Part 3 (Lambdas)</a>
+Series: <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a> | <a href="../../../2026/02/21/lisp-3.html">Part 3 (Lambdas)</a>
 </p>
-<div id="outline-container-org21282b8" class="outline-2">
-<h2 id="org21282b8"><span class="section-number-2">1.</span> Part 1: Parsing</h2>
+<div id="outline-container-org1e6653c" class="outline-2">
+<h2 id="org1e6653c"><span class="section-number-2">1.</span> Why Lisp</h2>
 <div class="outline-text-2" id="text-1">
-</div>
-<div id="outline-container-orgab09461" class="outline-3">
-<h3 id="orgab09461"><span class="section-number-3">1.1.</span> Why Lisp</h3>
-<div class="outline-text-3" id="text-1-1">
 <p>
 Implementing a compiler or interpreter may seem like a daunting task, but a
 Lisp's simplicity makes it an easy starting point.
@@ -79,7 +71,8 @@ Evaluating a Lisp program boils down to two steps:
 </ol>
 
 <div class="org-src-container">
-<pre class="src src-scheme"><code>12 <span class="org-comment-delimiter">;; </span><span class="org-comment">An integer, 12. (eval (read "12"))    =&gt; 12
+<pre class="src src-scheme"><code><span class="org-comment-delimiter">;; </span><span class="org-comment">Pseudocode illustrating read + eval:
+</span>12 <span class="org-comment-delimiter">;; </span><span class="org-comment">An integer, 12. (eval (read "12"))    =&gt; 12
 </span>#true <span class="org-comment-delimiter">;; </span><span class="org-comment">A boolean    (eval (read "#true")) =&gt; #true
 </span>
 <span class="org-comment-delimiter">;; </span><span class="org-comment">A list containing the identifier +,
@@ -92,9 +85,8 @@ Evaluating a Lisp program boils down to two steps:
 </div>
 </div>
 </div>
-</div>
-<div id="outline-container-org210554b" class="outline-2">
-<h2 id="org210554b"><span class="section-number-2">2.</span> Goal</h2>
+<div id="outline-container-org75259d0" class="outline-2">
+<h2 id="org75259d0"><span class="section-number-2">2.</span> Goal</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 In this post, we will use Rust to <b>implement only the <code>read</code> step</b>. We’ll
@@ -104,13 +96,13 @@ evaluate expressions in Part 2 and implement custom functions in Part 3.
 <p>
 Our implementation will favor readability over performance. In some cases (such
 as list storage design), we’ll also diverge from traditional Lisp
-implementations for clarity. If you want a well-defined reference
-implementation, check out the <a href="https://r7rs.org/">Scheme R7RS specification</a>.
+implementations for clarity. If you want a well-defined language
+specification, check out the <a href="https://r7rs.org/">Scheme R7RS specification</a>.
 </p>
 </div>
 </div>
-<div id="outline-container-org16ea7b0" class="outline-2">
-<h2 id="org16ea7b0"><span class="section-number-2">3.</span> Representing Lisp Data</h2>
+<div id="outline-container-org5fbecd7" class="outline-2">
+<h2 id="org5fbecd7"><span class="section-number-2">3.</span> Representing Lisp Data</h2>
 <div class="outline-text-2" id="text-3">
 <p>
 Lisp is dynamically typed, like JavaScript or Python. Dynamic typing means that
@@ -149,13 +141,13 @@ types. We will support integers, booleans, and symbols/identifiers.
 </code></pre>
 </div>
 </div>
-<div id="outline-container-org37ef2ae" class="outline-3">
-<h3 id="org37ef2ae"><span class="section-number-3">3.1.</span> Lists</h3>
+<div id="outline-container-org80745e1" class="outline-3">
+<h3 id="org80745e1"><span class="section-number-3">3.1.</span> Lists</h3>
 <div class="outline-text-3" id="text-3-1">
 <p>
 We are going to represent lists as simple <code>Vec&lt;T&gt;</code> since Rust deals with them
 better. However, we should discuss how traditional Lisps represent their most
-important datastructure.
+important data structure.
 </p>
 
 <p>
@@ -200,12 +192,12 @@ linked lists.
 </p>
 </div>
 </div>
-<div id="outline-container-org50eb993" class="outline-3">
-<h3 id="org50eb993"><span class="section-number-3">3.2.</span> Final Design</h3>
+<div id="outline-container-org0278561" class="outline-3">
+<h3 id="org0278561"><span class="section-number-3">3.2.</span> Final Design</h3>
 <div class="outline-text-3" id="text-3-2">
 <p>
-Our final data structure will have four variants. It’s easy to add new datatypes
-later; just add another enum variant!
+Our final data structure will have four variants. It’s easy to add new data
+types later; just add another enum variant!
 </p>
 
 <div class="org-src-container">
@@ -221,8 +213,8 @@ later; just add another enum variant!
 </div>
 </div>
 </div>
-<div id="outline-container-orgbfa1bda" class="outline-2">
-<h2 id="orgbfa1bda"><span class="section-number-2">4.</span> Parsing</h2>
+<div id="outline-container-org0211c38" class="outline-2">
+<h2 id="org0211c38"><span class="section-number-2">4.</span> Parsing</h2>
 <div class="outline-text-2" id="text-4">
 <p>
 Parsing text into a <code>Val</code> involves two steps:
@@ -233,8 +225,8 @@ Parsing text into a <code>Val</code> involves two steps:
 <li>Reading - Convert the sequence of tokens into Lisp values.</li>
 </ol>
 </div>
-<div id="outline-container-org4990d3e" class="outline-3">
-<h3 id="org4990d3e"><span class="section-number-3">4.1.</span> Tokenization</h3>
+<div id="outline-container-orgb89ced0" class="outline-3">
+<h3 id="orgb89ced0"><span class="section-number-3">4.1.</span> Tokenization</h3>
 <div class="outline-text-3" id="text-4-1">
 <p>
 The tokenizer splits the text into identifiers and symbols. We’ll split by whitespace, treating <code>(</code> and <code>)</code> as separate tokens.
@@ -275,7 +267,7 @@ entire token.
 </div>
 
 <p>
-To parse the next token, we will
+To parse the next token, we will:
 </p>
 
 <ol class="org-ol">
@@ -296,27 +288,21 @@ advanced.</li>
 
     <span class="org-keyword">fn</span> <span class="org-function-name">next</span>(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> <span class="org-keyword">self</span>) -&gt; <span class="org-type">Option</span>&lt;<span class="org-type">Self</span>::<span class="org-type">Item</span>&gt; {
         <span class="org-comment-delimiter">// </span><span class="org-comment">1. Skip whitespace.
-</span>        <span class="org-keyword">if</span> <span class="org-keyword">let</span> <span class="org-type">Some</span>(offset) = <span class="org-keyword">self</span>.input[<span class="org-keyword">self</span>.position..]
-            .chars()
-            .position(|c| !c.is_whitespace())
-        {
-            <span class="org-keyword">self</span>.position += offset
-        }
-        <span class="org-keyword">if</span> <span class="org-keyword">self</span>.position &gt;= <span class="org-keyword">self</span>.input.len() {
+</span>        <span class="org-keyword">let</span> <span class="org-variable-name">rest</span> = <span class="org-keyword">self</span>.input[<span class="org-keyword">self</span>.position..].trim_start();
+        <span class="org-keyword">if</span> rest.is_empty() {
+            <span class="org-keyword">self</span>.position = <span class="org-keyword">self</span>.input.len();
             <span class="org-keyword">return</span> <span class="org-type">None</span>;
         }
+        <span class="org-keyword">self</span>.position = <span class="org-keyword">self</span>.input.len() - rest.len();
 
         <span class="org-comment-delimiter">// </span><span class="org-comment">2a. Handle parens
 </span>        <span class="org-keyword">let</span> <span class="org-variable-name">start</span> = <span class="org-keyword">self</span>.position;
-        <span class="org-keyword">let</span> <span class="org-variable-name">ch</span> = <span class="org-rust-ampersand">&amp;</span><span class="org-keyword">self</span>.input[start..start + 1];
-        <span class="org-keyword">if</span> <span class="org-preprocessor">matches!</span>(ch, <span class="org-string">"("</span> | <span class="org-string">")"</span>) {
+        <span class="org-keyword">if</span> rest.starts_with(<span class="org-string">'('</span>) || rest.starts_with(<span class="org-string">')'</span>) {
             <span class="org-keyword">self</span>.position += 1;
-            <span class="org-keyword">return</span> <span class="org-type">Some</span>(ch);
+            <span class="org-keyword">return</span> <span class="org-type">Some</span>(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">self</span>.input[start..start + 1]);
         }
         <span class="org-comment-delimiter">// </span><span class="org-comment">2b. Handle identifiers
-</span>        <span class="org-keyword">let</span> <span class="org-variable-name">token</span> = <span class="org-keyword">self</span>
-            .input
-            .get(start..)<span class="org-rust-question-mark">?</span>
+</span>        <span class="org-keyword">let</span> <span class="org-variable-name">token</span> = rest
             .split(|<span class="org-variable-name">c</span>: <span class="org-type">char</span>| c.is_whitespace() || c == <span class="org-string">'('</span> || c == <span class="org-string">')'</span>)
             .next()<span class="org-rust-question-mark">?</span>;
         <span class="org-keyword">self</span>.position += token.len();
@@ -335,8 +321,8 @@ information to the downstream processing.
 </p>
 </div>
 </div>
-<div id="outline-container-orgd709032" class="outline-3">
-<h3 id="orgd709032"><span class="section-number-3">4.2.</span> Reading</h3>
+<div id="outline-container-orgae4d3dd" class="outline-3">
+<h3 id="orgae4d3dd"><span class="section-number-3">4.2.</span> Reading</h3>
 <div class="outline-text-3" id="text-4-2">
 <p>
 The reader converts the token stream into Lisp values:
@@ -375,7 +361,7 @@ The reader converts the token stream into Lisp values:
     <span class="org-keyword">let</span> <span class="org-keyword">mut</span> <span class="org-variable-name">tokenizer</span> = <span class="org-type">Tokenizer</span>::new(<span class="org-string">"(+ 1 2"</span>);
     <span class="org-preprocessor">assert!</span>(<span class="org-preprocessor">matches!</span>(
         read_next(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> tokenizer),
-        <span class="org-type">Err</span>(<span class="org-type">TokenizerError</span>::<span class="org-type">UnexpectedEndOfInput</span>)
+        <span class="org-type">Err</span>(<span class="org-type">ReadError</span>::<span class="org-type">UnexpectedEndOfInput</span>)
     ));
 }
 
@@ -384,7 +370,7 @@ The reader converts the token stream into Lisp values:
     <span class="org-keyword">let</span> <span class="org-keyword">mut</span> <span class="org-variable-name">tokenizer</span> = <span class="org-type">Tokenizer</span>::new(<span class="org-string">")"</span>);
     <span class="org-preprocessor">assert!</span>(<span class="org-preprocessor">matches!</span>(
         read_next(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> tokenizer),
-        <span class="org-type">Err</span>(<span class="org-type">TokenizerError</span>::<span class="org-type">UnexpectedEndOfInput</span>)
+        <span class="org-type">Err</span>(<span class="org-type">ReadError</span>::<span class="org-type">UnexpectedClosingParen</span>)
     ));
 }
 </code></pre>
@@ -414,25 +400,27 @@ When parsing the next token, the options are:
 </p>
 
 <ol class="org-ol">
-<li>There are no more tokens so <code>ReadItem::None</code>.</li>
-<li>An identifier was encountered so <code>ReadItem::Val</code>.
+<li>If there are no more tokens, return <code>ReadItem::None</code>.</li>
+<li>If a boolean (<code>#true</code> / <code>#false</code>) or identifier is encountered, return
+<code>ReadItem::Val</code>.
 <ul class="org-ul">
 <li>The identifier could be an integer as well. If not, then it is a "symbol"
 that our interpreter will use to bind variables and function names.</li>
 </ul></li>
-<li>When a closing parenthesis is encountered, then its an <code>ReadItem::EndExpr</code>. In a
-normal context this is syntax error.</li>
-<li>An opening parenthesis is encountered, then we recursively call
-<code>read_next_impl</code> until a <code>ReadItem::EndExpr</code> is encountered.</li>
+<li>If a closing parenthesis is encountered, return <code>ReadItem::EndExpr</code>. In a
+normal context, this is a syntax error.</li>
+<li>If an opening parenthesis is encountered, recursively call <code>read_next_impl</code>
+until a <code>ReadItem::EndExpr</code> is encountered.</li>
 </ol>
 
 <div class="org-src-container">
 <pre class="src src-rust"><code><span class="org-preprocessor">#[derive(Copy, Clone, Debug, PartialEq)]</span>
-<span class="org-keyword">pub</span> <span class="org-keyword">enum</span> <span class="org-type">TokenizerError</span> {
+<span class="org-keyword">pub</span> <span class="org-keyword">enum</span> <span class="org-type">ReadError</span> {
     <span class="org-type">UnexpectedEndOfInput</span>,
+    <span class="org-type">UnexpectedClosingParen</span>,
 }
 
-<span class="org-keyword">fn</span> <span class="org-function-name">read_next_impl</span>(<span class="org-variable-name">tokenizer</span>: <span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> <span class="org-type">Tokenizer</span>) -&gt; <span class="org-type">Result</span>&lt;<span class="org-type">ReadItem</span>, <span class="org-type">TokenizerError</span>&gt; {
+<span class="org-keyword">fn</span> <span class="org-function-name">read_next_impl</span>(<span class="org-variable-name">tokenizer</span>: <span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> <span class="org-type">Tokenizer</span>) -&gt; <span class="org-type">Result</span>&lt;<span class="org-type">ReadItem</span>, <span class="org-type">ReadError</span>&gt; {
     <span class="org-keyword">match</span> tokenizer.next() {
         <span class="org-type">None</span> =&gt; <span class="org-type">Ok</span>(<span class="org-type">ReadItem</span>::<span class="org-type">None</span>),
         <span class="org-type">Some</span>(<span class="org-string">"#true"</span>) =&gt; <span class="org-type">Ok</span>(<span class="org-type">ReadItem</span>::<span class="org-type">Val</span>(<span class="org-type">Val</span>::<span class="org-type">Bool</span>(<span class="org-keyword">true</span>))),
@@ -443,7 +431,7 @@ normal context this is syntax error.</li>
                 <span class="org-keyword">match</span> read_next_impl(tokenizer)<span class="org-rust-question-mark">?</span> {
                     <span class="org-type">ReadItem</span>::<span class="org-type">EndExpr</span> =&gt; <span class="org-keyword">return</span> <span class="org-type">Ok</span>(<span class="org-type">ReadItem</span>::<span class="org-type">Val</span>(<span class="org-type">Val</span>::<span class="org-type">List</span>(res))),
                     <span class="org-type">ReadItem</span>::<span class="org-type">Val</span>(v) =&gt; res.push(v),
-                    <span class="org-type">ReadItem</span>::<span class="org-type">None</span> =&gt; <span class="org-keyword">return</span> <span class="org-type">Err</span>(<span class="org-type">TokenizerError</span>::<span class="org-type">UnexpectedEndOfInput</span>),
+                    <span class="org-type">ReadItem</span>::<span class="org-type">None</span> =&gt; <span class="org-keyword">return</span> <span class="org-type">Err</span>(<span class="org-type">ReadError</span>::<span class="org-type">UnexpectedEndOfInput</span>),
                 }
             }
         }
@@ -466,16 +454,21 @@ To finish our implementation, we wrap our helper:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-rust"><code>
-<span class="org-keyword">pub</span> <span class="org-keyword">fn</span> <span class="org-function-name">read_next</span>(<span class="org-variable-name">tokenizer</span>: <span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> <span class="org-type">Tokenizer</span>) -&gt; <span class="org-type">Result</span>&lt;<span class="org-type">Option</span>&lt;<span class="org-type">Val</span>&gt;, <span class="org-type">TokenizerError</span>&gt; {
+<pre class="src src-rust"><code><span class="org-keyword">pub</span> <span class="org-keyword">fn</span> <span class="org-function-name">read_next</span>(<span class="org-variable-name">tokenizer</span>: <span class="org-rust-ampersand">&amp;</span><span class="org-keyword">mut</span> <span class="org-type">Tokenizer</span>) -&gt; <span class="org-type">Result</span>&lt;<span class="org-type">Option</span>&lt;<span class="org-type">Val</span>&gt;, <span class="org-type">ReadError</span>&gt; {
     <span class="org-keyword">match</span> read_next_impl(tokenizer)<span class="org-rust-question-mark">?</span> {
-        <span class="org-type">ReadItem</span>::<span class="org-type">EndExpr</span> =&gt; <span class="org-type">Err</span>(<span class="org-type">TokenizerError</span>::<span class="org-type">UnexpectedEndOfInput</span>),
+        <span class="org-type">ReadItem</span>::<span class="org-type">EndExpr</span> =&gt; <span class="org-type">Err</span>(<span class="org-type">ReadError</span>::<span class="org-type">UnexpectedClosingParen</span>),
         <span class="org-type">ReadItem</span>::<span class="org-type">Val</span>(val) =&gt; <span class="org-type">Ok</span>(<span class="org-type">Some</span>(val)),
         <span class="org-type">ReadItem</span>::<span class="org-type">None</span> =&gt; <span class="org-type">Ok</span>(<span class="org-type">None</span>),
     }
 }
 </code></pre>
 </div>
+
+<p>
+With tokenization and reading in place, we can now turn Lisp source text into
+<code>Val</code> trees. Next, check out <a href="../../../2026/01/25/lisp-2.html">Part 2 (Evaluation)</a> to bring these expressions to
+life.
+</p>
 </div>
 </div>
 </div>

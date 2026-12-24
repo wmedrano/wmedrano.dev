@@ -5,7 +5,7 @@
 * Introduction
 
 GitHub and GitLab are code hosting platforms. After using both, I prefer to keep
-my solo development needs on GitHub due to GitHub's larger community and faster
+my solo development needs on GitHub due to its larger community and faster
 page loads.
 
 * Basics
@@ -16,8 +16,8 @@ non-enterprise user like myself. My basic needs are:
 
 - Host code using Git. I’d prefer Mercurial, but I’ll take what I can get.
   - Allow browsing code. They both do the job here but pale in comparison to
-    something like SourceGraph.
-- Automate workflows on Pull/Merge request for things such as building, running
+    something like Sourcegraph.
+- Automate workflows on pull/merge requests for things such as building, running
   tests, and deploying.
 - Facilitate feedback and contributions from others within the community.
 
@@ -25,54 +25,55 @@ non-enterprise user like myself. My basic needs are:
 
 ** Latency
 
-GitHub just feels snappier. I can’t help but get annoyed at how sluggish GitLab
+GitHub just feels snappier. I can’t help but get annoyed at how sluggishly GitLab
 presents its content. Doing a quick comparison of the code review page, I found
-that GitLab takes ~2.5s~ to display code, while GitHub does so in ~1.0s~.
+that GitLab takes about 2.5s to display code, while GitHub does so in about 1.0s.
 
-Really, speed is the make or break feature for my usage. The latency GitLab
+Really, speed is the make-or-break feature for my usage. The latency GitLab
 introduces is enough time for me to get distracted. This is especially
 bothersome for the moments where I’m locked in and highly productive. Although
 I’m very sensitive to latency, others may not mind.
 
 ** Community
 
-Surprisingly, some of the small libraries I use have had a small amount of
+Surprisingly, a few of the small libraries I’ve written have had modest
 success in the open source community. Although I had no expectation that anyone
-would find, let alone use my libraries, it’s satisfying when it does
+would find, let alone use, my libraries, it’s satisfying when it does
 happen. It’s even better when someone contributes back a feature or two.
 
-GitHub’s community eclipses GitLab. Anecdotally, I’ve noticed most projects I
+GitHub’s community eclipses GitLab’s. Anecdotally, I’ve noticed most projects I
 use tend to be on GitHub. In terms of contributions, GitHub projects seem to be
 more lively as well.
 
 *** Library Engagement Caveats
 
 All of my libraries are on GitHub while I only have a few prototype binaries on
-GitLab. Libraries tend to attract at least a few users so it may be worth it for
+GitLab. Libraries tend to attract at least a few users, so it may be worth it for
 me to experiment by developing some libraries on GitLab to get a better sense of
-engagement. Unfortunately, my main job eats a lot of my time and energy leaving
+engagement. Unfortunately, my main job eats a lot of my time and energy, leaving
 very little for my side projects. Despite this, it does feel like the libraries
 I find on GitHub tend to have more contributors than the ones on GitLab.
 
-*** CI
+** CI
 
 The CI between GitHub and GitLab is comparable. Both allow running builds,
-lints, tests, and other checks before committing code.
+lints, tests, and other checks before merging code.
 
 GitHub’s implementation (GitHub Actions) involves writing YAML that can execute
 commands and import other commands. These other commands have their own open
-source ecosystem. The actions I’ve used do things like checkout repos, set up
-Rust caching, upload code coverage results, and probably a few other actions.
+source ecosystem. The actions I’ve used do things like check out repos, set up
+Rust caching, upload code coverage results, and a few other tasks.
 
 GitLab’s ecosystem is more bare bones. You write YAML that executes commands,
-similarly to GitHub, but unlike GitHub, there is no ecosystem of
-actions/commands to import. Unpopular opinion, but I prefer not using magical
-actions that are specific to GitHub’s platform to accomplish tasks. Despite the
-lack of reusable actions, GitLab does have better artifacts support. Artifacts
-are files that are produced by the CI. These can include anything like the
-binary build, intermediate data, or, very nicely formatted HTML reports. In
-GitLab, I enjoyed setting up several reports. My CI would build and test and
-produce several neat artifacts like
+similarly to GitHub, and while GitLab does support reusable YAML via ~include:~
+templates and CI/CD Components, its ecosystem of reusable components is much
+smaller and less central than GitHub Actions’ Marketplace. Unpopular opinion,
+but I prefer not using magical actions that are specific to GitHub’s platform
+to accomplish tasks. Despite the smaller ecosystem of reusable components,
+GitLab does have better artifacts support. Artifacts are files that are
+produced by the CI. These can include anything like the binary build,
+intermediate data, or very nicely formatted HTML reports. In GitLab, I enjoyed
+having CI build, test, and generate HTML reports, such as:
 
 - Code coverage report highlighting all lines that executed during the tests,
   bringing attention to those that had no coverage.
@@ -83,32 +84,33 @@ The CI would generate the reports and link to each report in the code review
 UI. GitHub can similarly produce artifacts, but the artifacts are hard to
 access. While GitLab HTML artifacts can be viewed directly in the browser,
 GitHub requires downloading the artifacts as a zip file, after which the files
-can be opened on the browser. GitHub has an [[https://github.com/actions/upload-artifact/issues/14][open issue]] for this, maybe they’ll
+can be opened in the browser. GitHub has an [[https://github.com/actions/upload-artifact/issues/14][open issue]] for this. Maybe they’ll
 get to it one day.
 
-*** Security & Reliability
+** Security & Reliability
 
 I’m no expert in security or reliability. I don’t use GitHub or GitLab in my
-professional work. But as an outsider, I can’t help but to watch some of
+professional work. But as an outsider, I can’t help but watch some of
 GitLab’s wrecks from the sidelines. Some infamous incidents include GitLab
-deleting its own database ([[https://news.ycombinator.com/item?id=13537052][hackernews post 2017]]) or the password exploit that
-allow you to reset anyone’s password ([[https://news.ycombinator.com/item?id=39159002][hackernews post 2024]]).
+deleting its own database ([[https://news.ycombinator.com/item?id=13537052][Hacker News post, 2017]]) or the password exploit that
+allowed you to reset anyone’s password ([[https://news.ycombinator.com/item?id=39159002][Hacker News post, 2024]]). To be fair,
+GitHub has certainly had its own share of notable outages and security
+incidents over the years—it’s just GitLab’s wrecks that have stuck in my head.
 
-*** Features & UX
+** Features & UX
 
-Overall, features & UX for GitHub and GitLab are equivalent. There’s basically
-no point to this section. I have a slight preference for GitLab in many ways,
-but not enough to overcome any other deficiencies. Here’s a list of some of my
-favorite features:
+Overall, features & UX for GitHub and GitLab are equivalent. I have a slight
+preference for GitLab in many ways, but not enough to overcome any other
+deficiencies. Here’s a list of some of my favorite features:
 
 - Easily browsing HTML artifacts. (OK, this one is actually a big deal IMO)
 - The GitLab sidebar looks nice. Maybe slightly clunky, but I prefer it over
   GitHub.
-- Terminology. MergeRequest resonates with me more than PullRequest.
+- Terminology. Merge Request resonates with me more than Pull Request.
 
 * Conclusion
 
 Both GitHub and GitLab offer similar experiences for code and CI hosting. I
-prefer GitHub due to its larger community and more responsive page loads. As the
-underdog, I hope that GitLab, or any other great hosting platform, can make
+prefer GitHub due to its larger community and more responsive page loads. I hope
+that GitLab (as the underdog), or another great hosting platform, can make
 strides to improve for solo and small open source development.

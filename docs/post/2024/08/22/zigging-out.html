@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-11-01 Sun 10:07 -->
+<!-- 2026-12-23 Wed 23:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zigging Out</title>
@@ -32,65 +32,65 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgfa92778">1. Zigging Out</a>
+<li><a href="#org5273a6a">1. Zigging Out</a>
 <ul>
-<li><a href="#org049f695">1.1. Introduction</a>
+<li><a href="#org9617b1e">1.1. Introduction</a>
 <ul>
-<li><a href="#org78b87dd">1.1.1. Rust Background</a></li>
-<li><a href="#orgb7fc210">1.1.2. Why Zig</a></li>
+<li><a href="#org2c6a9db">1.1.1. Rust Background</a></li>
+<li><a href="#orga7e2f44">1.1.2. Why Zig</a></li>
 </ul>
 </li>
-<li><a href="#org4166fb0">1.2. Zig Features</a>
+<li><a href="#org342c393">1.2. Zig Features</a>
 <ul>
-<li><a href="#org265b73a">1.2.1. Lazy Compiler</a></li>
-<li><a href="#org7889576">1.2.2. Explicit Memory Allocations</a></li>
-<li><a href="#org99e9ded">1.2.3. No Interfaces, we have ducktyping at home</a></li>
-<li><a href="#org31d6214">1.2.4. Metaprogramming with Comptime (largely untested)</a></li>
-<li><a href="#orgb810096">1.2.5. C Interoperability (untested)</a></li>
-<li><a href="#org4042f01">1.2.6. Tooling</a></li>
+<li><a href="#org3ad16e0">1.2.1. Lazy Compiler</a></li>
+<li><a href="#orgd3ff229">1.2.2. Explicit Memory Allocations</a></li>
+<li><a href="#org68cdd36">1.2.3. No Interfaces, we have duck typing at home</a></li>
+<li><a href="#org127aa79">1.2.4. Metaprogramming with Comptime (largely untested)</a></li>
+<li><a href="#org484b3bb">1.2.5. C Interoperability (untested)</a></li>
+<li><a href="#org5ab2a88">1.2.6. Tooling</a></li>
 </ul>
 </li>
-<li><a href="#orgd5da961">1.3. Conclusion</a></li>
+<li><a href="#org4ebe0d8">1.3. Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgfa92778" class="outline-2">
-<h2 id="orgfa92778"><span class="section-number-2">1.</span> Zigging Out</h2>
+<div id="outline-container-org5273a6a" class="outline-2">
+<h2 id="org5273a6a"><span class="section-number-2">1.</span> Zigging Out</h2>
 <div class="outline-text-2" id="text-1">
 </div>
-<div id="outline-container-org049f695" class="outline-3">
-<h3 id="org049f695"><span class="section-number-3">1.1.</span> Introduction</h3>
+<div id="outline-container-org9617b1e" class="outline-3">
+<h3 id="org9617b1e"><span class="section-number-3">1.1.</span> Introduction</h3>
 <div class="outline-text-3" id="text-1-1">
 </div>
-<div id="outline-container-org78b87dd" class="outline-4">
-<h4 id="org78b87dd"><span class="section-number-4">1.1.1.</span> Rust Background</h4>
+<div id="outline-container-org2c6a9db" class="outline-4">
+<h4 id="org2c6a9db"><span class="section-number-4">1.1.1.</span> Rust Background</h4>
 <div class="outline-text-4" id="text-1-1-1">
 <p>
 As a Rust developer, I've had it. I've designed my last type system, hacked
 around my last borrow/ownership issue and will claim back some CPU
 cycles. Hyperbole aside, I've been developing with Rust since early 2016 and
-have mostly enjoyed it. The type system and ownership model has been good for my
+have mostly enjoyed it. The type system and ownership model have been good for my
 development as a programmer. It has made me aware of many common memory issues
 and race conditions. Prior to this, I was used to debugging segfaults and
 invalidated objects in C++ and sometimes Go. In the beginning, Rust lacked
 library support and had an ecosystem that was easily eclipsed by the more mature
 languages. However, at this point, I consider it to have one of the most
-polished ecosystem in certain niches. Some of my favorite libraries include:
+polished ecosystems in certain niches. Some of my favorite libraries include:
 </p>
 
 <ul class="org-ul">
-<li><a href="https://ratatui.rs/">https://ratatui.rs/</a> - TUI library.</li>
-<li><a href="https://rapier.rs/">https://rapier.rs/</a> - Physics engine.</li>
-<li><a href="https://tree-sitter.github.io/tree-sitter/#language-bindings">https://tree-sitter.github.io/tree-sitter/#language-bindings</a> - Parsing
-library built in C, but has a great Rust API.</li>
+<li><a href="https://ratatui.rs/">Ratatui</a> - TUI library.</li>
+<li><a href="https://rapier.rs/">Rapier</a> - Physics engine.</li>
+<li><a href="https://tree-sitter.github.io/tree-sitter/#language-bindings">Tree-sitter</a> - Parsing
+library built in C, with a great Rust API.</li>
 </ul>
 
 <p>
-Despite how good Rust is, I'm reaching for a new low level programming
+Despite how good Rust is, I'm reaching for a new low-level programming
 language. The main reason for this is to try something new, but there are some
-things about Rust I'm happy to take a break from like:
+things about Rust I'm happy to take a break from, like:
 </p>
 
 <ul class="org-ul">
@@ -103,12 +103,12 @@ but it doesn't feel quite as "Rusty".</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgb7fc210" class="outline-4">
-<h4 id="orgb7fc210"><span class="section-number-4">1.1.2.</span> Why Zig</h4>
+<div id="outline-container-orga7e2f44" class="outline-4">
+<h4 id="orga7e2f44"><span class="section-number-4">1.1.2.</span> Why Zig</h4>
 <div class="outline-text-4" id="text-1-1-2">
 <p>
 This is arbitrary. I've heard of Zig. I've listened to some random talks. The
-creator, Andrew Kelley seems like an enthusiastic guy. I was able to <code>sudo dnf
+creator, Andrew Kelley, seems like an enthusiastic guy. I was able to <code>sudo dnf
 install zig</code> and things worked without much friction. This is a great recipe to
 get started. For some real reasons, here are some things I like about Zig:
 </p>
@@ -116,26 +116,26 @@ get started. For some real reasons, here are some things I like about Zig:
 <ul class="org-ul">
 <li>Good C interop story. If there's something that I don't want to
 write, I can probably reach for a C library.</li>
-<li>Its low level. As a control freak, I like to know my function call
+<li>It's low-level. As a control freak, I like to know my function call
 stack, where allocations happen, and how my memory is laid
 out. Every once in a while I get the urge to pick up something like
-Kotlin, but I know I'd miss the low level mental model too much.</li>
+Kotlin, but I know I'd miss the low-level mental model too much.</li>
 <li>Developer velocity is valued. From interviews, it seems that getting
-fast iteration times VIA fast compile times is a priority.</li>
+fast iteration times via fast compile times is a priority.</li>
 <li>It's an underdog language. Zig is the passion project of Andrew
 Kelley and is not funded by a major corporation. Despite this, Zig
-has a few people working on it full and has developed a great
+has a few people working on it full-time and has developed a great
 language.</li>
 </ul>
 </div>
 </div>
 </div>
-<div id="outline-container-org4166fb0" class="outline-3">
-<h3 id="org4166fb0"><span class="section-number-3">1.2.</span> Zig Features</h3>
+<div id="outline-container-org342c393" class="outline-3">
+<h3 id="org342c393"><span class="section-number-3">1.2.</span> Zig Features</h3>
 <div class="outline-text-3" id="text-1-2">
 </div>
-<div id="outline-container-org265b73a" class="outline-4">
-<h4 id="org265b73a"><span class="section-number-4">1.2.1.</span> Lazy Compiler</h4>
+<div id="outline-container-org3ad16e0" class="outline-4">
+<h4 id="org3ad16e0"><span class="section-number-4">1.2.1.</span> Lazy Compiler</h4>
 <div class="outline-text-4" id="text-1-2-1">
 <p>
 Zig has one of the laziest compilers. During compilation, only things
@@ -177,15 +177,15 @@ it reminds me of a scripting language. I expect compiled languages to
 not compile on the above. A scripting language would still run, but it
 would fail at runtime if one of the bad code paths is taken. Zig is
 somewhere in the middle. The program compiles because Zig determines
-that the codepath is unreachable. However, compilation fails if <code>if
+that the code path is unreachable. However, compilation fails if <code>if
 (false)</code> is changed to <code>if (true)</code> or <code>badFunction</code> is referenced.
 </p>
 
 <p>
 I think I know why this feature exists. The standard library itself
-has lots of conditional compilations.  For example, <code>switch
+has lots of conditional compilation. For example, <code>switch
 (builtin.os.tag)</code> is evaluated at compile time. There are lots of dead
-branches for each of the non-target OS branches.
+branches for each non-target OS.
 </p>
 
 <p>
@@ -202,7 +202,7 @@ definition.</li>
 </ol>
 
 
-<div id="org5866092" class="figure">
+<div id="orgdc87fac" class="figure">
 <p><img src="shocked-pikachu-face.png" alt="shocked-pikachu-face.png" style="max-width:64px;height:auto;" />
 </p>
 </div>
@@ -215,22 +215,22 @@ tooling will help with this use case.
 <p>
 So are there any advantages to the laziness? Can it lead to faster
 compile times? At the moment, I don't know. It seems like compiling
-just what's needed could be good. Especially for a scenario where
+just what's needed could be good, especially for a scenario where
 there is a large code base, but you just want to test a single
 scenario. At work, I commonly wait for our large code base to compile
-gigabytes of unused data just for my tiny test case. It's a large
+gigabytes of unused code just for my tiny test case. It's a large
 source of developer unvelocity.
 </p>
 </div>
 </div>
-<div id="outline-container-org7889576" class="outline-4">
-<h4 id="org7889576"><span class="section-number-4">1.2.2.</span> Explicit Memory Allocations</h4>
+<div id="outline-container-orgd3ff229" class="outline-4">
+<h4 id="orgd3ff229"><span class="section-number-4">1.2.2.</span> Explicit Memory Allocations</h4>
 <div class="outline-text-4" id="text-1-2-2">
 <p>
 In Zig, memory allocations are explicitly managed. You pass in the
 appropriate allocator for each function call. Generally you want to
-use an instance of <code>std.heap.GeneralPurposeAllocator</code>, but in in
-tests, you should use <code>std.testing.allocator</code> identify and debug
+use an instance of <code>std.heap.GeneralPurposeAllocator</code>, but in
+tests, you should use <code>std.testing.allocator</code> to identify and debug
 memory leaks.
 </p>
 
@@ -242,17 +242,19 @@ little bit. My current flow for memory management is:
 
 <ol class="org-ol">
 <li>Write the code. Throw in some lazy cleanup code with <code>errdefer</code> and
-<code>defer</code>.  a. While writing, think about what unit tests I should
-write.</li>
+<code>defer</code>.
+<ul class="org-ul">
+<li>While writing, think about what unit tests I should write.</li>
+</ul></li>
 <li>Write the unit tests. Depend on <code>std.testing.allocator</code> to provide
 debug details on memory leaks.</li>
 </ol>
 
 <p>
 Memory leaks were the most common error. The hardest cases to clean up
-was partially built objects whose construction was aborted due to an
-error. Not that bad, but sometimes I did have some deadly use after
-frees to debug.
+were partially built objects whose construction was aborted due to an
+error. Not that bad, but sometimes I did have some deadly
+use-after-frees to debug.
 </p>
 
 <div class="org-src-container">
@@ -278,13 +280,13 @@ frees to debug.
 </div>
 </div>
 <ol class="org-ol">
-<li><a id="orgdcd04fc"></a>Arenas<br />
+<li><a id="orgb7bf67a"></a>Arenas<br />
 <ol class="org-ol">
-<li><a id="orge99d3f4"></a>Arena Refresher<br />
+<li><a id="orgdc13410"></a>Arena Refresher<br />
 <div class="outline-text-6" id="text-1-2-2-1-1">
 <p>
 For a quick refresher, a program may ask the memory allocator for
-memory each time it is called. The memory allocator uses some
+memory each time it needs it. The memory allocator uses some
 algorithm along with syscalls to give the program memory. Once the
 program no longer needs the memory, it gives it back to the memory
 allocator at which point the memory allocator can give it back to the
@@ -296,9 +298,9 @@ fragmentation).
 Each memory allocation and deallocation in the fancy allocator has
 some performance impact. However, things become simpler in an
 arena. The memory arena is essentially a block of memory. When the
-program requests memory, then it is received from the next block of
-memory. The interesting part is that when the program wants to give
-back memory to the arena, nothing happens. The trick to arena is that
+program requests memory, it is served from the next available chunk in
+that block. The interesting part is that when the program wants to give
+back memory to the arena, nothing happens. The trick to an arena is that
 the memory must be freed all at once. This simplifies the memory
 allocation strategy since:
 </p>
@@ -308,49 +310,42 @@ allocation strategy since:
 memory.</li>
 <li>Deallocations have no cost.</li>
 </ul>
-
-
-<p>
-Arenas are typically clunky in programming languages. I've used arenas
-a few times, and it has always felt awkward each time. Arenas usually
-come in when trying to squeeze every last bit of performance out of
-code so it never occurred to me that arenas could be clean.
-</p>
 </div>
 </li>
-<li><a id="org5eaf87f"></a>Arenas In Practice<br />
+<li><a id="org77e4f30"></a>Arenas In Practice<br />
 <div class="outline-text-6" id="text-1-2-2-1-2">
 <p>
-Arena's are usually used when trying to squeeze out every little bit
-of performance out of a program. In the instances I've tried, arenas
-have been very clunky. I've tried out Go arenas (experimental) which
-did not support arenas for <code>map</code> objects and <code>C++</code> protobufs which
-were ok-ish. The interesting part about the protobuf use case is that
-our dataset was very nested. However, the arena data was embedded into
-each proto message. I didn't look at the internals, but over a lot of
-objects, having a pointer may add up and destroy some cache locality.
+Arenas are usually used when trying to squeeze every little bit of
+performance out of a program. In the instances I've tried, arenas have
+been very clunky, so it never occurred to me that arenas could be
+clean. I've tried experimental Go arenas (which did not support arenas
+for <code>map</code> objects) and C++ protobufs (which were ok-ish). The
+interesting part about the protobuf use case is that our dataset was
+very nested. However, the arena data was embedded into each proto
+message. I didn't look at the internals, but over a lot of objects,
+having a pointer may add up and destroy some cache locality.
 </p>
 
 <p>
-The clunkiness such as Go <code>map</code> not being supported and <code>C++</code>
-protobufs requiring extra overhead is partly because memory allocators
-are taken for granted. In 99.99% of use cases, some default allocator
-should be used. However, for the extra use cases, not enough room has
-been made to fit in the implementation.
+The clunkiness such as Go <code>map</code> not being supported and C++ protobufs
+requiring extra overhead is partly because memory allocators are taken
+for granted. In 99.99% of use cases, some default allocator should be
+used. However, for the extra use cases, not enough room has been made
+to fit in the implementation.
 </p>
 
 <p>
 In Zig, it was pretty trivial to put in an arena in some cases. This
 is because Zig encourages passing allocators instead of relying on an
-implicit builtin. In some callsite, I had a collection of <b>big</b> one
-time allocations and many small allocations. Slapping on an arena
+implicit builtin. At one call site, I had a collection of <b>big</b>
+one-time allocations and many small allocations. Slapping on an arena
 allocator was trivial. Instead of passing the <code>self.allocator()</code>
 object that was in scope, I wrapped things in an arena:
 </p>
 
 
 <div class="org-src-container">
-<pre class="src src-zig"><code><span class="org-keyword">fn</span> <span class="org-function-name">arenaExample</span>() {
+<pre class="src src-zig"><code><span class="org-keyword">fn</span> <span class="org-function-name">arenaExample</span>(...) !<span class="org-type">void</span> {
 <span class="org-comment-delimiter">// </span><span class="org-comment">...
 </span><span class="org-comment-delimiter">// </span><span class="org-comment">Create an arena that will be freed upon exiting the function.
 </span><span class="org-keyword">var</span> <span class="org-variable-name">arena</span> = std.heap.ArenaAllocator.init(self.allocator());
@@ -377,8 +372,8 @@ module_ok = <span class="org-constant">true</span>;
 </li>
 </ol>
 </div>
-<div id="outline-container-org99e9ded" class="outline-4">
-<h4 id="org99e9ded"><span class="section-number-4">1.2.3.</span> No Interfaces, we have ducktyping at home</h4>
+<div id="outline-container-org68cdd36" class="outline-4">
+<h4 id="org68cdd36"><span class="section-number-4">1.2.3.</span> No Interfaces, we have duck typing at home</h4>
 <div class="outline-text-4" id="text-1-2-3">
 <p>
 Most languages that take generic parameters have the concept of an
@@ -390,6 +385,8 @@ implemented like so:
 <pre class="src src-rust"><code><span class="org-keyword">pub</span> <span class="org-keyword">trait</span> <span class="org-type">Animal</span> {
     <span class="org-keyword">fn</span> <span class="org-function-name">speak</span>(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">self</span>);
 }
+
+<span class="org-keyword">struct</span> <span class="org-type">Duck</span>;
 
 <span class="org-keyword">impl</span> <span class="org-type">Animal</span> <span class="org-keyword">for</span> <span class="org-type">Duck</span> {
     <span class="org-keyword">fn</span> <span class="org-function-name">speak</span>(<span class="org-rust-ampersand">&amp;</span><span class="org-keyword">self</span>) { <span class="org-rust-builtin-formatting-macro">println!</span>(<span class="org-string">"quack!"</span>) }
@@ -403,14 +400,14 @@ implemented like so:
 </div>
 
 <p>
-In the above, the <code>double_speak</code> function can be implemented by any
-type. If you want to create an <code>Animal</code>, it's easy to read the trait
-specification and implement it. If something goes wrong, a helpful
-compiler error is displayed.
+In the above, the <code>double_speak</code> function can be called with any type
+that implements <code>Animal</code>. If you want to create an <code>Animal</code>, it's easy
+to read the trait specification and implement it. If something goes
+wrong, a helpful compiler error is displayed.
 </p>
 
 <p>
-In Zig, there is no explicit contract, it is implicit. The
+In Zig, there is no explicit contract; it is implicit. The
 implementation of the above would be:
 </p>
 
@@ -451,14 +448,14 @@ request is having generally useful compiler errors.</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org31d6214" class="outline-4">
-<h4 id="org31d6214"><span class="section-number-4">1.2.4.</span> Metaprogramming with Comptime (largely untested)</h4>
+<div id="outline-container-org127aa79" class="outline-4">
+<h4 id="org127aa79"><span class="section-number-4">1.2.4.</span> Metaprogramming with Comptime (largely untested)</h4>
 <div class="outline-text-4" id="text-1-2-4">
 <p>
 In most languages, metaprogramming feels completely different than
 the language it is programming for. In Zig, <code>comptime</code> is very much
 built in Zig. You can have compile time functions that return a
-type. Implementations can check type info to produced different code
+type. Implementations can check type info to produce different code
 paths where the alternative branches are pruned before producing a
 compile error. It's very fluid.
 </p>
@@ -490,8 +487,8 @@ exploring the library of <a href="https://ziglang.org/documentation/master/#Buil
 </p>
 </div>
 </div>
-<div id="outline-container-orgb810096" class="outline-4">
-<h4 id="orgb810096"><span class="section-number-4">1.2.5.</span> C Interoperability (untested)</h4>
+<div id="outline-container-org484b3bb" class="outline-4">
+<h4 id="org484b3bb"><span class="section-number-4">1.2.5.</span> C Interoperability (untested)</h4>
 <div class="outline-text-4" id="text-1-2-5">
 <p>
 Zig's C interoperability is clean. Unlike many object-oriented
@@ -501,13 +498,13 @@ uses <code>defer</code> and <code>errdefer</code> to manage resource cleanup.
 
 <p>
 This approach eliminates the need for boilerplate adapters often seen
-in other languages' C library wrappers. For example, if a C function
+in other languages' C library wrappers. For example, if a C library
 provides a <code>newThing</code> function and a <code>deleteThing</code> function, you can
 use:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-zig"><code><span class="org-keyword">var</span> <span class="org-variable-name">x</span> = newThing();
+<pre class="src src-zig"><code><span class="org-keyword">const</span> <span class="org-variable-name">x</span> = newThing();
 <span class="org-keyword">defer</span> deleteThing(x);
 </code></pre>
 </div>
@@ -530,22 +527,25 @@ C++ version of the API may involve writing the following boilerplate:
       m_thing = <span class="org-constant">nullptr</span>;
     }
 
+    <span class="org-function-name">ThingWrapper</span>(<span class="org-keyword">const</span> <span class="org-type">ThingWrapper</span>&amp;) = <span class="org-keyword">delete</span>;
+    <span class="org-type">ThingWrapper</span>&amp; <span class="org-keyword">operator</span><span class="org-function-name">=</span>(<span class="org-keyword">const</span> <span class="org-type">ThingWrapper</span>&amp;) = <span class="org-keyword">delete</span>;
+
   <span class="org-keyword">private</span>:
     <span class="org-type">void</span>* <span class="org-variable-name">m_thing</span>;
-}
+};
 </code></pre>
 </div>
 
 <p>
 C dependencies in Zig should in theory involve normal import and
-use. No boilerplate or redesign is needed to make the API to be
+use. No boilerplate or redesign is needed to make the API
 Zig-like. Of course, I have not yet tried this so my experience may
 change when actually using it in anger.
 </p>
 </div>
 </div>
-<div id="outline-container-org4042f01" class="outline-4">
-<h4 id="org4042f01"><span class="section-number-4">1.2.6.</span> Tooling</h4>
+<div id="outline-container-org5ab2a88" class="outline-4">
+<h4 id="org5ab2a88"><span class="section-number-4">1.2.6.</span> Tooling</h4>
 <div class="outline-text-4" id="text-1-2-6">
 <p>
 My main setup is Emacs + LSP + <code>M-x compile</code>. Overall, the Zig tooling
@@ -553,7 +553,7 @@ is usable, but I'm looking forward to more polish in the future.
 </p>
 </div>
 <ol class="org-ol">
-<li><a id="org781d313"></a>Build System<br />
+<li><a id="org01a7b49"></a>Build System<br />
 <div class="outline-text-5" id="text-1-2-6-1">
 <p>
 Although Zig is pre-1.0 and subject to changes, its build system has
@@ -565,8 +565,8 @@ supports cross compilation.
 <p>
 The Zig build system is centered around a <code>build.zig</code> file that
 is&hellip; written in Zig and defines commands. I've done basic things like
-<code>zig build test</code> and <code>zig build run</code>, but to be honest, I haven't yet
-got the right mental model for it yet. Install? Executable? Run
+<code>zig build test</code> and <code>zig build run</code>, but to be honest, I haven't
+gotten the right mental model for it yet. Install? Executable? Run
 Artifact? At some point, I'll probably have to learn the build system
 to include dependencies, especially C deps. Hopefully the
 documentation is good. I'm not saying that the build system is
@@ -575,7 +575,7 @@ programs in Zig yet.
 </p>
 </div>
 </li>
-<li><a id="org6eccd72"></a>ZLS - LSP<br />
+<li><a id="orgac39759"></a>ZLS - LSP<br />
 <div class="outline-text-5" id="text-1-2-6-2">
 <p>
 <a href="https://github.com/zigtools/zls">ZLS</a> is Zig's <a href="https://en.wikipedia.org/wiki/Language_Server_Protocol">language server</a>.
@@ -588,7 +588,7 @@ ZLS is pretty usable but the compile checks need more work.
 <ul class="org-ul">
 <li>Formatting - Works as well as <code>zig fmt</code> does.</li>
 <li>Autocomplete - Misses some stuff, but still useful.</li>
-<li>Go to definition and find references mostly works. This was actually
+<li>Go to definition / find references - Mostly works. This was actually
 great when programming. The biggest benefit I got was quickly
 jumping to the definition of items in the standard library. The Zig
 standard library not only has information that is immediately
@@ -599,23 +599,23 @@ compiler would check. Not really that useful yet.</li>
 </ul>
 </div>
 </li>
-<li><a id="orgf1d1f95"></a>Compiler Checks<br />
+<li><a id="org8b21ce2"></a>Compiler Checks<br />
 <div class="outline-text-5" id="text-1-2-6-3">
 <p>
 The biggest pain point was ZLS syntax checking. The main workaround to
-this was to use Emacs' built in <code>compile</code> function which allows me to
+this was to use Emacs' built-in <code>compile</code> function which allows me to
 run a build or test and jump around to the source code for any errors
 that are parsed.
 </p>
 
 
-<div id="org5e67356" class="figure">
+<div id="orgca123c5" class="figure">
 <p><img src="emacs-compile.png" alt="emacs-compile.png" />
 </p>
 </div>
 </div>
 </li>
-<li><a id="org6d13757"></a>Performance Tooling<br />
+<li><a id="org43baa55"></a>Performance Tooling<br />
 <div class="outline-text-5" id="text-1-2-6-4">
 <p>
 My main project in Zig is building an interpreted programming
@@ -633,11 +633,11 @@ my program are.</li>
 <p>
 Unfortunately, <code>cargo criterion</code> is specific to Rust so I resorted to
 manually measuring execution time with <code>std.time.Timer</code> or even the
-linux <code>time</code> program.
+Linux <code>time</code> program.
 </p>
 
 
-<div id="org70e7fe1" class="figure">
+<div id="orgeb2b008" class="figure">
 <p><img src="criterion.png" alt="criterion.png" />
 </p>
 </div>
@@ -651,7 +651,7 @@ unlabeled.
 </p>
 
 
-<div id="org4606c6d" class="figure">
+<div id="org8927f55" class="figure">
 <p><img src="flamegraph.svg" alt="flamegraph.svg" class="org-svg" />
 </p>
 </div>
@@ -665,12 +665,12 @@ Valgrind</a> for some performance testing.
 </ol>
 </div>
 </div>
-<div id="outline-container-orgd5da961" class="outline-3">
-<h3 id="orgd5da961"><span class="section-number-3">1.3.</span> Conclusion</h3>
+<div id="outline-container-org4ebe0d8" class="outline-3">
+<h3 id="org4ebe0d8"><span class="section-number-3">1.3.</span> Conclusion</h3>
 <div class="outline-text-3" id="text-1-3">
 <p>
 I had a good time using Zig and will continue to tinker around in it
-in the foreseeable future.
+for the foreseeable future.
 </p>
 
 <table>
@@ -683,7 +683,7 @@ in the foreseeable future.
 </colgroup>
 <tbody>
 <tr>
-<td class="org-left"><b><b>Like</b></b></td>
+<td class="org-left"><b>Like</b></td>
 <td class="org-left">Language simplicity</td>
 </tr>
 
@@ -693,17 +693,17 @@ in the foreseeable future.
 </tr>
 
 <tr>
-<td class="org-left"><b><b>Cautious about</b></b></td>
+<td class="org-left"><b>Cautious about</b></td>
 <td class="org-left">Properly managing memory</td>
 </tr>
 
 <tr>
 <td class="org-left">&nbsp;</td>
-<td class="org-left">Deadly use after free bugs</td>
+<td class="org-left">Deadly use-after-free bugs</td>
 </tr>
 
 <tr>
-<td class="org-left"><b><b>Looking forward to</b></b></td>
+<td class="org-left"><b>Looking forward to</b></td>
 <td class="org-left">Using more comptime</td>
 </tr>
 
@@ -723,7 +723,7 @@ in the foreseeable future.
 </tr>
 
 <tr>
-<td class="org-left"><b><b>Begrudgingly will look at</b></b></td>
+<td class="org-left"><b>Begrudgingly will look at</b></td>
 <td class="org-left">Zig package and build system</td>
 </tr>
 

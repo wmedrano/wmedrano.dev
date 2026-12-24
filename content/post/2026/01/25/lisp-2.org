@@ -3,7 +3,7 @@
 #+author: Will S. Medrano
 
 This is Part 2 (Evaluation) of a 3-part series.
-Reading: [[file:../../../2025/11/15/lisp-1.org][Part 1 (Parsing)]] | [[file:../../../2026/02/21/lisp-3.org][Part 3 (Lambdas)]]
+Series: [[file:../../../2025/11/15/lisp-1.org][Part 1 (Parsing)]] | [[file:../../../2026/02/21/lisp-3.org][Part 3 (Lambdas)]]
 
 * Introduction
 
@@ -11,33 +11,33 @@ This is part 2 of 3 of the ~Building a Lisp Interpreter (in Rust)~ series. In
 [[file:../../../2025/11/15/lisp-1.org][Part 1]], we created the Lisp value and a tokenizer/parser. In this part, we will
 evaluate expressions.
 
-To recap, a Lisp interpreter has 2 main components.
+To recap, a Lisp interpreter has 2 main components:
 
 1. ~read~ - Read the text into a Lisp data structure. (In Part 1)
-2. ~eval~ - Evaluate that structure according to Lisp’s simple rules. (This part)
+2. ~eval~ - Evaluate that structure according to Lisp's simple rules. (This part)
 
 Our main goal will be to implement:
 
 #+BEGIN_SRC rust
-fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> { .. }
+fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> { todo!() }
 #+END_SRC
 
-Where ~expr~ is a Lisp data structure that holds the code we will evaluate and
+Here, ~expr~ is a Lisp data structure that holds the code we will evaluate, and
 ~env~ contains the variables and functions that are available for use.
 
 ** ~eval~ Rules
 
-Simple data (atoms) return just themselves.
+Simple data (atoms) evaluate to themselves.
 
 #+BEGIN_SRC scheme
 12 ;; => 12
 #true ;; => #true
 #+END_SRC
 
-A naked symbol returns the variable it references.
+A bare symbol evaluates to the value bound to the variable it references.
 
 #+BEGIN_SRC scheme
-pi ;; => 3.1415... ?
+answer ;; => 42
 does-not-exist ;; => error
 #+END_SRC
 
@@ -56,7 +56,7 @@ it may be an error to evaluate a list.
 (1 2 3) ;; Error, 1 is not a function
 #+END_SRC
 
-Also, the function itself may be misused leading to an error.
+Also, the function itself may be misused, leading to an error.
 
 #+BEGIN_SRC scheme
 (/) ;; Error, / requires at least 1 argument.
@@ -64,7 +64,7 @@ Also, the function itself may be misused leading to an error.
 #+END_SRC
 
 A list can also have special behavior based on the first element. For example,
-an if statement.
+an ~if~ expression:
 
 #+BEGIN_SRC scheme
 (if #true (run-this-code) (never-run-this-code))
@@ -74,17 +74,17 @@ Or ~define~ can be used to set a variable.
 
 #+BEGIN_SRC scheme
 (define x 12)
-x ;; 12
+x ;; => 12
 #+END_SRC
 
 * Data structures
 
-We defined a basic data structure in [[file:../../../2025/11/15/lisp-1.org][Lisp 1]]. Before continuing, they need a
+We defined our basic data structure in [[file:../../../2025/11/15/lisp-1.org][Part 1]]. Before continuing, it needs a
 little more refinement. We want to support:
 
 1. Functions - To be defined in native Rust at the moment.
 2. Environment - A place where we can store and retrieve variables.
-3. Errors - Your standard Rust ~enum~ based error.
+3. Errors - Your standard Rust ~enum~-based error.
 
 ** Function Type in Value
 
@@ -94,12 +94,16 @@ function takes in any number of arguments and can return either the resulting
 value or an error.
 
 #+BEGIN_SRC rust
-type Function = fn(&[Val]) -> Result<Val, Error>;
+pub type Function = fn(&[Val]) -> Result<Val, Error>;
 #+END_SRC
 
-Which makes our ~Val~:
+Which makes our ~Val~ (note: on Rust 1.85+, deriving ~PartialEq~ on an enum
+containing a ~fn~ pointer triggers ~unpredictable_function_pointer_comparisons~;
+we can silence it or implement ~PartialEq~ manually using
+~std::ptr::fn_addr_eq~):
 
 #+BEGIN_SRC rust
+#[allow(unpredictable_function_pointer_comparisons)]
 #[derive(Clone, Debug, PartialEq)]
 pub enum Val {
     Int(i64),
@@ -112,10 +116,10 @@ pub enum Val {
 
 ** Environment/Variables
 
-In the ~symbol~ example, we referenced a variable.
+In the symbol example, we referenced a variable.
 
 #+BEGIN_SRC scheme
-pi ;; => 3.14
+answer ;; => 42
 #+END_SRC
 
 Even in ~(+ 1 2 3)~, we also reference a variable. ~+~ is bound to a
@@ -135,7 +139,7 @@ pub struct Environment {
 
 impl Environment {
     pub fn with_value(mut self, name: impl Into<String>, val: Val) -> Environment {
-        self.set(name.into(), val);
+        self.set(name, val);
         self
     }
 
@@ -151,7 +155,7 @@ impl Environment {
 
 ** Errors
 
-We've been alluding to errors happening. Here are the final set of errors we use
+We've been alluding to errors happening. Here is the final set of errors we use
 in this post.
 
 #+BEGIN_SRC rust
@@ -176,8 +180,8 @@ impl From<TokenizerError> for Error {
 
 ** API
 
-The eval function will take in an expression and an environment where it can
-store and retrieve values from. The behavior is based on the value.
+The ~eval~ function will take in an expression and an environment in which it
+can store and retrieve values. The behavior is based on the value.
 
 #+BEGIN_SRC rust
 pub fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> {
@@ -191,8 +195,8 @@ pub fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> {
 }
 #+END_SRC
 
-For convenience purposes, we will also create ~eval_str~ which automatically
-converts a string into a ~Val~ expression for us.
+For convenience, we will also create ~eval_str~, which parses and evaluates a
+string for us.
 
 In case there are multiple expressions, we will return the final result. There
 are some other reasonable alternatives like returning a vector of all the values
@@ -212,21 +216,22 @@ pub fn eval_str(s: &str, env: &mut Environment) -> Result<Val, Error> {
 }
 #+END_SRC
 
-Now all we have to do is implement the eval function.
+Now all we have to do is implement the ~eval~ function.
 
 ** Simple Case: Atoms/Constants
 
 The case for integers and booleans is easy. They just evaluate to
 themselves. Another one that may not seem obvious is a function. When we
-encounter a function (that is not the first element of a list), we should just
-return that function as a value.
+encounter a ~Val::Function~, we should just return that function as a value.
 
 #+BEGIN_SRC scheme
 12 ;; => 12
 #true ;; => #true
 #false ;; => #false
-+ ;; => <function>
 #+END_SRC
+
+Note that in source text, ~+~ parses as ~Val::Symbol("+")~ rather than
+~Val::Function~, so it hits the Symbol lookup case below.
 
 #+BEGIN_SRC rust
 #[test]
@@ -275,11 +280,11 @@ pub fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> {
 
 ** Symbol Case: Variables
 
-A variable can be referenced by using a raw symbol. Let's say we manually define
-~x~ as 10 in our environment, then:
+A variable can be referenced by using a bare symbol. If we manually define ~x~
+as 10 in our environment, then:
 
 #+BEGIN_SRC scheme
-x ;; 10
+x ;; => 10
 #+END_SRC
 
 #+BEGIN_SRC rust
@@ -309,7 +314,7 @@ pub fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> {
 
 ** Function Call Case: List Evaluation
 
-List evaluation is more complex. Let's fork this off into a function.
+List evaluation is more complex. Let's extract this into a helper function.
 
 #+BEGIN_SRC rust
 pub fn eval(expr: &Val, env: &mut Environment) -> Result<Val, Error> {
@@ -331,7 +336,7 @@ fn eval_list(expr: &[Val], env: &mut Environment) -> Result<Val, Error> {
 For our test, let's use the simple ~(+ 1 2 3)~ and only handle integers.
 
 #+BEGIN_SRC scheme
-(+ 1 2 3) ;; 6
+(+ 1 2 3) ;; => 6
 #+END_SRC
 
 #+BEGIN_SRC rust
@@ -357,18 +362,18 @@ fn function_call_expression_evaluates_function() {
 #+END_SRC
 
 Let's see what it takes to evaluate a list. In ~(func a b c)~, what do we need
-to do? We need to get the arguments, and pass them to ~func~. So there are
+to do? We need to get the arguments and pass them to ~func~. So there are
 roughly 3 steps:
 
-1. Evaluate the first argument. If it does not resolve to a function, then it is
+1. Evaluate the first element. If it does not resolve to a function, then it is
    an error.
 2. Evaluate the arguments and collect them.
 3. Call the function with the given arguments.
 
 #+BEGIN_SRC rust
 fn eval_list(expr: &[Val], env: &mut Environment) -> Result<Val, Error> {
-    // 1. Evaluate the first argument.
-    let (func_expr, arg_vals) = match expr {
+    // 1. Evaluate the first element.
+    let (func_expr, arg_exprs) = match expr {
         [] => return Err(Error::Other("empty function call")),
         [first, rest @ ..] => (first, rest),
     };
@@ -379,7 +384,7 @@ fn eval_list(expr: &[Val], env: &mut Environment) -> Result<Val, Error> {
     };
 
     // 2. Evaluate the arguments and collect them.
-    let args: Vec<Val> = arg_vals
+    let args: Vec<Val> = arg_exprs
         .iter()
         .map(|x| eval(x, env))
         .collect::<Result<_, _>>()?;
@@ -417,8 +422,8 @@ The ~if~ special form takes 3 arguments: a condition, a "true" branch, and a
 #+END_SRC
 
 If ~if~ were a normal function, both branches would be evaluated. This would be
-problematic for side effects. For example, this program would be broken if ~if~
-were a function call!
+problematic for side effects and for terminating recursion. For example, this
+program would be broken if ~if~ were a function call!
 
 #+BEGIN_SRC scheme
 (if #false (crash-my-program!) 42)
@@ -426,7 +431,7 @@ were a function call!
 
 #+BEGIN_SRC rust
 #[test]
-fn if_statement_only_executes_single_branch() {
+fn if_expression_only_executes_single_branch() {
     fn crash(_: &[Val]) -> Result<Val, Error> {
         panic!("This should never be called!");
     }
@@ -469,19 +474,19 @@ fn eval_list(expr: &[Val], env: &mut Environment) -> Result<Val, Error> {
 }
 #+END_SRC
 
-Now, it is easy to evaluate our if expression.
+Now, it is easy to evaluate our ~if~ expression.
 
-1. First we need to deconstruct our arguments into the ~condition~, the ~true
-   branch~ and the ~false branch~.
-2. Then we evaluate our ~condition~. How do we evaluate our condition? Well,
-   ~eval~ can evaluate an expression given an environment. We can call that.
+1. First, we need to destructure our arguments into the ~condition~, the ~true
+   branch~, and the ~false branch~.
+2. Then we evaluate our ~condition~ using ~eval~ and require it to be a
+   ~Val::Bool~ (unlike Scheme, where anything other than ~#false~ is truthy).
 3. Based on the result, we can then choose to evaluate the ~true branch~ or
    ~false branch~.
 
 
 #+BEGIN_SRC rust
 fn eval_if(args: &[Val], env: &mut Environment) -> Result<Val, Error> {
-    // 1. Deconstruct our arguments.
+    // 1. Destructure our arguments.
     let [cond, true_branch, false_branch] = args else {
         return Err(Error::WrongArity {
             expected: 3,
@@ -522,7 +527,7 @@ x ;; => 10
 #+BEGIN_SRC rust
 #[test]
 fn define_sets_variable_reference() {
-    let mut env = Environment::default().with_value("+", Val::Function(add));
+    let mut env = Environment::default();
     eval_str("(define x 10)", &mut env).unwrap();
     assert_eq!(eval_str("x", &mut env).unwrap(), Val::Int(10));
 }
@@ -545,7 +550,7 @@ fn define_with_expression_assigns_result_of_expression_to_variable() {
 #+END_SRC
 
 To implement this, we can add another escape hatch in ~eval_list~ for
-~define~. Then we implement define.
+~define~. Next, we implement ~eval_define~:
 
 #+BEGIN_SRC rust
 fn eval_list(expr: &[Val], env: &mut Environment) -> Result<Val, Error> {
@@ -563,16 +568,16 @@ fn eval_list(expr: &[Val], env: &mut Environment) -> Result<Val, Error> {
 }
 #+END_SRC
 
-Define can be implemented with a similar philosophy to function evaluation and
-if.
+~define~ can be implemented with a similar pattern to function evaluation and
+~if~.
 
-1. Deconstruct the args into the ~name~ of the variable and the ~expression~.
+1. Destructure the args into the ~name~ of the variable and the ~expression~.
 2. Evaluate the ~expression~.
 3. Assign its result to ~name~.
 
 #+BEGIN_SRC rust
 fn eval_define(args: &[Val], env: &mut Environment) -> Result<Val, Error> {
-    // 1. Deconstruct the name and expression.
+    // 1. Destructure the name and expression.
     let [name, expr] = args else {
         return Err(Error::WrongArity {
             expected: 2,
@@ -601,13 +606,13 @@ fn eval_define(args: &[Val], env: &mut Environment) -> Result<Val, Error> {
 
 * Conclusion
 
-With function evaluation, ~if~ and ~define~, we can now write some non-trivial
-programs. In [[file:../../02/21/lisp-3.org][Part 3]], we'll add user-defined functions with ~lambda~.
+With function evaluation, ~if~, and ~define~, we can now write some non-trivial
+programs. In [[file:../../../2026/02/21/lisp-3.org][Part 3]], we'll add user-defined functions with ~lambda~.
 
 Preview:
 
 #+BEGIN_SRC scheme
 (define foo (lambda (a b c) (+ a b c)))
 
-(foo 10 20 30) ;; 60
+(foo 10 20 30) ;; => 60
 #+END_SRC

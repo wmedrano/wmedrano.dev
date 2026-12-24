@@ -3,18 +3,18 @@
 #+author: Will S. Medrano
 
 This is Part 3 (Lambdas) of a 3-part series.
-Reading: [[file:../../../2025/11/15/lisp-1.org][Part 1 (Parsing)]] | [[file:../../../2026/01/25/lisp-2.org][Part 2 (Evaluation)]]
+Series: [[file:../../../2025/11/15/lisp-1.org][Part 1 (Parsing)]] | [[file:../../../2026/01/25/lisp-2.org][Part 2 (Evaluation)]]
 
 * Introduction
 
 This is the third and final part of the ~Building a Lisp Interpreter (in Rust)~
-series. In parts [[file:../../../2025/11/15/lisp-1.org][1]] and [[file:../../01/25/lisp-2.org][2]], we implemented the parser and ~eval~.
+series. In parts [[file:../../../2025/11/15/lisp-1.org][1]] and [[file:../../../2026/01/25/lisp-2.org][2]], we implemented the parser and ~eval~.
 
 In this part, we will add user-defined functions via ~lambda~.
 
 ** Lambda
 
-~lambda~ creates a function. It takes a list of argument names followed by one
+~lambda~ creates a function. It takes a list of argument names followed by zero
 or more body expressions.
 
 #+BEGIN_SRC scheme
@@ -28,7 +28,7 @@ or more body expressions.
 fn define_and_call_lambda() {
     let env = Environment::default().with_value("+", Val::Function(add));
     eval_str("(define add (lambda (a b) (+ a b)))", &env).unwrap();
-    assert_eq!(eval_str("(add 4 5)", &env).unwrap(), Val::Int(9));
+    assert_eq!(eval_str("(add 1 2)", &env).unwrap(), Val::Int(3));
 }
 #+END_SRC
 
@@ -44,7 +44,6 @@ We can also call the ~lambda~ immediately.
 #[test]
 fn call_lambda_immediately() {
     let env = Environment::default().with_value("+", Val::Function(add));
-    eval_str("(define y (+ 1 2 3))", &env).unwrap();
     assert_eq!(eval_str("((lambda (a b) (+ a b)) 1 2)", &env).unwrap(), Val::Int(3));
 }
 #+END_SRC
@@ -63,7 +62,7 @@ fn lambda_captures_values() {
     let env = Environment::default().with_value("+", Val::Function(add));
     eval_str("(define adder (lambda (x) (lambda (y) (+ x y))))", &env).unwrap();
     eval_str("(define add-10 (adder 10))", &env).unwrap();
-    assert_eq!(eval_str("(add-10 4)", &env).unwrap(), Val::Int(14));
+    assert_eq!(eval_str("(add-10 5)", &env).unwrap(), Val::Int(15));
 }
 #+END_SRC
 
@@ -71,10 +70,10 @@ fn lambda_captures_values() {
 
 ** Representation
 
-Lambdas are regular old objects like integers and ... the Rust based functions
+Lambdas are regular old objects like integers and ... the Rust-based functions
 we already have. We will create a new variant within ~Val~ to reference our new
-~Lambda~ struct. The Lambda will store the **arguments** and the **code**
-associated with the lambda.
+~Lambda~ struct. The lambda will store the *arguments* and the *code* associated
+with the lambda.
 
 #+BEGIN_SRC rust
 pub struct Lambda {
@@ -85,13 +84,13 @@ pub struct Lambda {
 
 ** Variables
 
-Our Lisp interpreter is able to reference values within then ~Environment~
+Our Lisp interpreter is able to reference values within the ~Environment~
 through a call to ~eval~. Within a lambda call, the arguments are part of the
 environment. However, so is the parent global environment. In the case of nested
-lambda, a lambda's lambda parent can also be in scope.
+lambdas, an enclosing lambda's environment can also be in scope.
 
 To do this, we will create a new ~Environment~ to store our arguments and local
-variables. However, the ~Environment~ can also fallback to a parent
+variables. However, the ~Environment~ can also fall back to a parent
 ~Environment~ to retrieve variables.
 
 #+BEGIN_SRC dot :file env.svg :exports results
@@ -118,9 +117,11 @@ digraph {
 ** Environment
 
 ~Environment~ will keep its existing getters and setters, with updates to use
-the new hashmap storage.. We will be adding ~create_child~ which will return a
+the new hashmap storage. We will be adding ~create_child~ which will return a
 new environment that references ~&self~ as a parent. To store the references, we
-will use ~Arc<Mutex<T>>~'s single-threaded cousin, ~Rc<RefCell<T>>~.
+will use ~Arc<Mutex<T>>~'s single-threaded cousin, ~Rc<RefCell<T>>~. Because of
+this interior mutability, ~eval~, ~eval_str~, and ~Environment::set~ now take
+~&Environment~ instead of ~&mut Environment~ as in Part 2.
 
 #+BEGIN_SRC rust
 #[derive(Clone, Default, PartialEq)]
@@ -188,7 +189,7 @@ In our example, we created a lambda that referenced its parent ~Environment~.
 (add-10 5) ;; 15
 #+END_SRC
 
-The inner ~(lambda (y) (+ x y))~ refers to the variable ~x~ which, is defined in
+The inner ~(lambda (y) (+ x y))~ refers to the variable ~x~, which is defined in
 its parent ~Environment~. When we create a lambda, we will capture the current
 environment.
 
@@ -207,7 +208,7 @@ digraph {
 }
 #+END_SRC
 
-#+CAPTION: Each lambda captures the environment it was created in as its parent.
+#+CAPTION: Each lambda captures the environment it was created in as its parent (arrows here point from parent to child, the reverse of the lookup diagram above).
 #+RESULTS:
 [[file:env2.svg]]
 
@@ -223,9 +224,10 @@ pub enum Val {
     List(Vec<Val>),
     Function(Function),
     Lambda(Lambda),
+    Undefined,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Lambda {
     args: Vec<String>,
     exprs: Vec<Val>,
@@ -235,11 +237,11 @@ pub struct Lambda {
 
 ** Creating Lambdas
 
-Lambda creation will use the same codepath as our other special forms, "if" and
-"define".
+Lambda creation will use the same code path as our other special forms, ~if~ and
+~define~.
 
 #+BEGIN_SRC rust
-...
+// ...
     // Handle special forms
     if let Val::Symbol(s) = func_expr {
         match s.as_str() {
@@ -340,6 +342,12 @@ We probably should have done this earlier, but we introduce an
 #+BEGIN_SRC rust
 impl Lambda {
     pub fn eval(&self, args: &[Val]) -> Result<Val, Error> {
+        if self.args.len() != args.len() {
+            return Err(Error::WrongArity {
+                expected: self.args.len(),
+                got: args.len(),
+            });
+        }
         let bindings = self.args.iter().cloned().zip(args.iter().cloned());
         let env = self.env.create_child(bindings);
         let mut res = Val::Undefined;
@@ -356,7 +364,7 @@ impl Lambda {
 Our Lisp implements *lexical scoping*, also known as the correct
 scoping. However, there is a tempting mistake when implementing variable retrieval...
 
-~eval~ takes an ~env~ parameter that is passed it along everywhere. When adding
+~eval~ takes an ~env~ parameter that is passed along everywhere. When adding
 lambda, the natural extension is to reuse that ~env~ and pass it to
 ~Lambda::eval~ as well. This leads to *dynamic scoping*, where a lambda inherits
 the /caller's/ environment instead of the environment it was /defined/ in.
@@ -366,6 +374,12 @@ Here is the ~eval~ code using the available ~env~ instead of the captured ~env~.
 #+BEGIN_SRC rust
 impl Lambda {
     pub fn eval(&self, env: &Environment, args: &[Val]) -> Result<Val, Error> {
+        if self.args.len() != args.len() {
+            return Err(Error::WrongArity {
+                expected: self.args.len(),
+                got: args.len(),
+            });
+        }
         let bindings = self.args.iter().cloned().zip(args.iter().cloned());
         let env = env.create_child(bindings);
         let mut res = Val::Undefined;
@@ -388,7 +402,7 @@ impl Lambda {
 #+END_SRC
 
 With *dynamic scoping*, ~shadow-x~ creates an environment where the argument ~x~
-is bound to ~99~.  When it calls ~get-x~, the environment within ~shadow-x~ is
+is bound to ~99~. When it calls ~get-x~, the environment within ~shadow-x~ is
 used, so ~get-x~ returns ~99~.
 
 With *lexical scoping*, ~get-x~ captured the global environment at definition
@@ -401,23 +415,23 @@ variables, it can be quite useful to purposefully override the value. Dynamic
 scoping can be used to tweak a value for a one-time use, which is common for
 unit tests.
 
-Scheme R7RS allows opting into dynamic scoping for some values. This is under
-"parameters".
+Scheme R7RS allows opting into dynamic scoping for some values via a feature
+called *parameters*.
 
 #+BEGIN_SRC scheme
 ;; Define a parameter that will use dynamic scoping.
 (define my-param (make-parameter 10))
+(define print-param (lambda () (display (my-param)) (newline)))
 
 ;; Can be called as a function to retrieve its value.
-(display (my-param)) ;; Outputs: 10
-(newline)
+(print-param) ;; Outputs: 10
 
-;; Can use the parameterize form to set the value within the scope.
+;; parameterize overrides the value for the dynamic extent of its body,
+;; even inside functions called from within it.
 (parameterize ((my-param 20))
-  (display (my-param))) ;; Outputs: 20
-(newline)
+  (print-param)) ;; Outputs: 20
 
-(display (my-param)) ;; Outputs: 10 (back to original)
+(print-param) ;; Outputs: 10 (back to original)
 #+END_SRC
 
 * Conclusion
