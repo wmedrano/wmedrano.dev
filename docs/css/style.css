@@ -1,8 +1,8 @@
 :root {
-  --font-body: "Spectral", Georgia, serif;
+  --font-body: "Cantarell", sans-serif;
   --font-heading: "Spectral", Georgia, serif;
-  --font-mono: "Sometype Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-  --measure: 900px;
+  --font-mono: "Inconsolata", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --measure: 820px;
   --gutter: 16px;
   --color-text: #222;
   --color-heading: #111;
@@ -22,9 +22,8 @@ body {
   margin: 0 auto;
   padding: 0 var(--gutter);
   font-family: var(--font-body);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.55;
-  letter-spacing: -0.01em;
   color: var(--color-text);
 }
 
@@ -33,10 +32,19 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   line-height: 1.15;
   color: var(--color-heading);
+  margin: 1.25em 0 0.35em;
 }
 
-h1 {
-  font-weight: 700;
+h1 { font-size: 1.85em; }
+h2 { font-size: 1.35em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; }
+
+.section-number-2,
+.section-number-3,
+.section-number-4 {
+  color: var(--color-muted);
+  font-weight: 400;
 }
 
 /* Links: muted accent with a light underline that darkens on hover. */
@@ -58,24 +66,61 @@ pre {
   background: var(--color-code-bg);
   border: 1px solid var(--color-code-border);
   border-radius: 4px;
-  font-size: 0.9em;
-  line-height: 1.5;
+  line-height: 1.2;
 }
 
 /* Set on code too, since browsers give code its own default monospace. */
 pre,
 code {
   font-family: var(--font-mono);
-  font-size: 0.8em;
 }
 
+/* Inline code pill for quick scanning; reset inside code blocks. */
 code {
-  font-size: 0.9em;
+  padding: 0 0.2em;
+  background: var(--color-code-bg);
+  border-radius: 3px;
 }
 
-/* Avoid shrinking code twice inside a code block. */
 pre code {
-  font-size: inherit;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.org-src-container {
+  margin: 1.25em 0;
+}
+
+label.org-src-name {
+  display: block;
+  margin-bottom: 0.25em;
+  color: var(--color-muted);
+  font-size: 0.85em;
+}
+
+.org-src-container > pre {
+  margin-top: 0;
+}
+
+#table-of-contents {
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+#table-of-contents ul {
+  margin: 0.2em 0;
+}
+
+blockquote {
+  margin: 1.25em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+#footnotes {
+  font-size: 0.9em;
 }
 
 img {

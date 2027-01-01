@@ -58,7 +58,7 @@
 <link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">
 <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">
 <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>
-<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Sometype+Mono:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap\">
+<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cantarell:ital,wght@0,400;0,700;1,400;1,700&family=Inconsolata:wght@400;700&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap\">
 <link rel=\"stylesheet\" href=\"/css/style.css\">
 <link rel=\"stylesheet\" href=\"/css/syntax.css\">
 "

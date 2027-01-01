@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-23 Wed 23:05 -->
+<!-- 2026-12-31 Thu 23:25 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Functional Dispatch</title>
@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sometype+Mono:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:ital,wght@0,400;0,700;1,400;1,700&family=Inconsolata:wght@400;700&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/syntax.css">
 <link rel="canonical" href="https://wmedrano.dev/post/2026/03/31/function-ptrs.html">
@@ -32,53 +32,53 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org4e29696">1. Introduction</a>
+<li><a href="#org4af045e">1. Introduction</a>
 <ul>
-<li><a href="#orgd947c4d">1.1. Tiny Skia</a></li>
-<li><a href="#org9bebd75">1.2. Bytecode Interpreter? Function Pointers?</a>
+<li><a href="#orgcfbcb62">1.1. Tiny Skia</a></li>
+<li><a href="#orge914f79">1.2. Bytecode Interpreter? Function Pointers?</a>
 <ul>
-<li><a href="#orgbcc4a16">1.2.1. Bytecode Interpreter</a></li>
-<li><a href="#org097a4e3">1.2.2. Example</a></li>
-<li><a href="#orgf788f48">1.2.3. Performance Considerations</a></li>
-<li><a href="#org4d81bb9">1.2.4. Function Pointers vs Enum Instructions</a></li>
+<li><a href="#org526f898">1.2.1. Bytecode Interpreter</a></li>
+<li><a href="#org3dd20c4">1.2.2. Example</a></li>
+<li><a href="#org182a3ae">1.2.3. Performance Considerations</a></li>
+<li><a href="#org362a6a2">1.2.4. Function Pointers vs Enum Instructions</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#orgf2be11a">2. Setup &amp; Benchmark</a>
+<li><a href="#orgad61707">2. Setup &amp; Benchmark</a>
 <ul>
-<li><a href="#org09fd285">2.1. Hypothesis</a></li>
-<li><a href="#orgbca8275">2.2. Instructions</a></li>
-<li><a href="#orge11e3fe">2.3. Benchmark</a></li>
-<li><a href="#org3f0fa34">2.4. Instruction Variants</a>
+<li><a href="#org6e36816">2.1. Hypothesis</a></li>
+<li><a href="#org68f55be">2.2. Instructions</a></li>
+<li><a href="#org42168de">2.3. Benchmark</a></li>
+<li><a href="#orge1b8d08">2.4. Instruction Variants</a>
 <ul>
-<li><a href="#org2d561c6">2.4.1. OpCodes: Enum Instructions</a></li>
-<li><a href="#orgf969c69">2.4.2. Fn Ptr: Function pointer with data byte instruction</a></li>
-<li><a href="#org718999e">2.4.3. Fn Ptr Slim: Function pointer instruction</a></li>
-<li><a href="#orgb08b0a9">2.4.4. Fn Ptr Spec: Specialization</a></li>
-<li><a href="#org6e6a6bc">2.4.5. Fn Ptr Hyper: Ridiculous level of specialization</a></li>
+<li><a href="#org0f9b11d">2.4.1. OpCodes: Enum Instructions</a></li>
+<li><a href="#org3b1245d">2.4.2. Fn Ptr: Function pointer with data byte instruction</a></li>
+<li><a href="#org5d6e479">2.4.3. Fn Ptr Slim: Function pointer instruction</a></li>
+<li><a href="#org4b0e23a">2.4.4. Fn Ptr Spec: Specialization</a></li>
+<li><a href="#org2fc390e">2.4.5. Fn Ptr Hyper: Ridiculous level of specialization</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#org341a4ea">3. Results</a>
+<li><a href="#org95f81b2">3. Results</a>
 <ul>
-<li><a href="#orgb51b9e2">3.1. Numbers</a></li>
-<li><a href="#orgf79802f">3.2. Performance</a>
+<li><a href="#org7302611">3.1. Numbers</a></li>
+<li><a href="#org6bfd642">3.2. Performance</a>
 <ul>
-<li><a href="#org8ac760a">3.2.1. Function Pointer</a></li>
-<li><a href="#org655024b">3.2.2. Specialization</a></li>
+<li><a href="#org88d315e">3.2.1. Function Pointer</a></li>
+<li><a href="#orgec92275">3.2.2. Specialization</a></li>
 </ul>
 </li>
-<li><a href="#org7784283">3.3. Readability &amp; Maintainability</a></li>
-<li><a href="#org1c55777">3.4. Future Work</a></li>
+<li><a href="#org693e2fd">3.3. Readability &amp; Maintainability</a></li>
+<li><a href="#org0740f18">3.4. Future Work</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org4e29696" class="outline-2">
-<h2 id="org4e29696"><span class="section-number-2">1.</span> Introduction</h2>
+<div id="outline-container-org4af045e" class="outline-2">
+<h2 id="org4af045e"><span class="section-number-2">1.</span> Introduction</h2>
 <div class="outline-text-2" id="text-1">
 <p>
 I was working on the 2D rendering library <a href="https://github.com/linebender/tiny-skia">Tiny Skia</a> and noticed it uses a
@@ -93,18 +93,18 @@ This got me curious as to why. Is it faster? More flexible?
 
 <p>
 Spoiler: For my use case and set of benchmarks, the more compact <code>enum</code>
-implementation was generally faster. See the <a href="#org341a4ea">Results section</a>.
+implementation was generally faster. See the <a href="#org95f81b2">Results section</a>.
 </p>
 
 
-<div id="org53c4762" class="figure">
+<div id="orge326460" class="figure">
 <p><img src="2pt-conical.svg" alt="2pt-conical.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 1: </span>A two-point radial gradient</p>
 </div>
 </div>
-<div id="outline-container-orgd947c4d" class="outline-3">
-<h3 id="orgd947c4d"><span class="section-number-3">1.1.</span> Tiny Skia</h3>
+<div id="outline-container-orgcfbcb62" class="outline-3">
+<h3 id="orgcfbcb62"><span class="section-number-3">1.1.</span> Tiny Skia</h3>
 <div class="outline-text-3" id="text-1-1">
 <p>
 Tiny Skia is a Rust library that handles 2D rendering on the CPU. It is fairly
@@ -138,12 +138,12 @@ another.
 </div>
 </div>
 </div>
-<div id="outline-container-org9bebd75" class="outline-3">
-<h3 id="org9bebd75"><span class="section-number-3">1.2.</span> Bytecode Interpreter? Function Pointers?</h3>
+<div id="outline-container-orge914f79" class="outline-3">
+<h3 id="orge914f79"><span class="section-number-3">1.2.</span> Bytecode Interpreter? Function Pointers?</h3>
 <div class="outline-text-3" id="text-1-2">
 </div>
-<div id="outline-container-orgbcc4a16" class="outline-4">
-<h4 id="orgbcc4a16"><span class="section-number-4">1.2.1.</span> Bytecode Interpreter</h4>
+<div id="outline-container-org526f898" class="outline-4">
+<h4 id="org526f898"><span class="section-number-4">1.2.1.</span> Bytecode Interpreter</h4>
 <div class="outline-text-4" id="text-1-2-1">
 <p>
 A bytecode interpreter is a program that executes instructions encoded as
@@ -211,8 +211,8 @@ The core of most bytecode interpreters is a <i>dispatch loop</i>.
 </div>
 </div>
 </div>
-<div id="outline-container-org097a4e3" class="outline-4">
-<h4 id="org097a4e3"><span class="section-number-4">1.2.2.</span> Example</h4>
+<div id="outline-container-org3dd20c4" class="outline-4">
+<h4 id="org3dd20c4"><span class="section-number-4">1.2.2.</span> Example</h4>
 <div class="outline-text-4" id="text-1-2-2">
 <p>
 For example, computing <code>1 + 2</code> compiles to three instructions (plus a
@@ -265,8 +265,8 @@ pushes a result:
 </table>
 </div>
 </div>
-<div id="outline-container-orgf788f48" class="outline-4">
-<h4 id="orgf788f48"><span class="section-number-4">1.2.3.</span> Performance Considerations</h4>
+<div id="outline-container-org182a3ae" class="outline-4">
+<h4 id="org182a3ae"><span class="section-number-4">1.2.3.</span> Performance Considerations</h4>
 <div class="outline-text-4" id="text-1-2-3">
 <p>
 The size of data structures is very important to an interpreter's
@@ -294,8 +294,8 @@ more compact enum opcode.
 </p>
 </div>
 </div>
-<div id="outline-container-org4d81bb9" class="outline-4">
-<h4 id="org4d81bb9"><span class="section-number-4">1.2.4.</span> Function Pointers vs Enum Instructions</h4>
+<div id="outline-container-org362a6a2" class="outline-4">
+<h4 id="org362a6a2"><span class="section-number-4">1.2.4.</span> Function Pointers vs Enum Instructions</h4>
 <div class="outline-text-4" id="text-1-2-4">
 <p>
 Since we want to shrink the size of data, using a function pointer<sup><a id="fnr.fnptr" class="footref" href="#fn.fnptr" role="doc-backlink">2</a></sup>
@@ -361,8 +361,8 @@ implementations. Each instruction is now a function that
 </div>
 </div>
 </div>
-<div id="outline-container-orgf2be11a" class="outline-2">
-<h2 id="orgf2be11a"><span class="section-number-2">2.</span> Setup &amp; Benchmark</h2>
+<div id="outline-container-orgad61707" class="outline-2">
+<h2 id="orgad61707"><span class="section-number-2">2.</span> Setup &amp; Benchmark</h2>
 <div class="outline-text-2" id="text-2">
 <p>
 I built a simple bytecode interpreter to test the performance of the
@@ -370,8 +370,8 @@ function-pointer approach. Since it's just a toy, I made only the VM, no
 parser. The commit history can be found on <a href="https://github.com/wmedrano/function-ptr-experiment/commits/main/">GitHub</a>.
 </p>
 </div>
-<div id="outline-container-org09fd285" class="outline-3">
-<h3 id="org09fd285"><span class="section-number-3">2.1.</span> Hypothesis</h3>
+<div id="outline-container-org6e36816" class="outline-3">
+<h3 id="org6e36816"><span class="section-number-3">2.1.</span> Hypothesis</h3>
 <div class="outline-text-3" id="text-2-1">
 <p>
 Function pointers should be slower as:
@@ -391,8 +391,8 @@ redesign representations or add/remove code.</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgbca8275" class="outline-3">
-<h3 id="orgbca8275"><span class="section-number-3">2.2.</span> Instructions</h3>
+<div id="outline-container-org68f55be" class="outline-3">
+<h3 id="org68f55be"><span class="section-number-3">2.2.</span> Instructions</h3>
 <div class="outline-text-3" id="text-2-2">
 <p>
 The following instruction set seems powerful enough to test. Don't worry—despite
@@ -510,8 +510,8 @@ looking small, instructions like <code>Return</code> and <code>Eval</code> have 
 </table>
 </div>
 </div>
-<div id="outline-container-orge11e3fe" class="outline-3">
-<h3 id="orge11e3fe"><span class="section-number-3">2.3.</span> Benchmark</h3>
+<div id="outline-container-org42168de" class="outline-3">
+<h3 id="org42168de"><span class="section-number-3">2.3.</span> Benchmark</h3>
 <div class="outline-text-3" id="text-2-3">
 <p>
 I used <code>add(1, 2, 3, 4)</code> (computing <code>(1 + 2) + (3 + 4)</code>) and <code>fib(12)</code> as the
@@ -569,12 +569,12 @@ at index <code>0</code>. The <code>add</code> function takes 4 arguments stored 
 </div>
 </div>
 </div>
-<div id="outline-container-org3f0fa34" class="outline-3">
-<h3 id="org3f0fa34"><span class="section-number-3">2.4.</span> Instruction Variants</h3>
+<div id="outline-container-orge1b8d08" class="outline-3">
+<h3 id="orge1b8d08"><span class="section-number-3">2.4.</span> Instruction Variants</h3>
 <div class="outline-text-3" id="text-2-4">
 </div>
-<div id="outline-container-org2d561c6" class="outline-4">
-<h4 id="org2d561c6"><span class="section-number-4">2.4.1.</span> OpCodes: Enum Instructions</h4>
+<div id="outline-container-org0f9b11d" class="outline-4">
+<h4 id="org0f9b11d"><span class="section-number-4">2.4.1.</span> OpCodes: Enum Instructions</h4>
 <div class="outline-text-4" id="text-2-4-1">
 <p>
 With the simple opcode-based interpreter, the representation of a function is
@@ -595,8 +595,8 @@ mostly the instructions. The VM iterates and jumps around the <code>instructions
 </div>
 </div>
 </div>
-<div id="outline-container-orgf969c69" class="outline-4">
-<h4 id="orgf969c69"><span class="section-number-4">2.4.2.</span> Fn Ptr: Function pointer with data byte instruction</h4>
+<div id="outline-container-org3b1245d" class="outline-4">
+<h4 id="org3b1245d"><span class="section-number-4">2.4.2.</span> Fn Ptr: Function pointer with data byte instruction</h4>
 <div class="outline-text-4" id="text-2-4-2">
 <p>
 With function pointers, the <code>Instruction</code> enum is converted to a function and a
@@ -627,8 +627,8 @@ jump or which argument to fetch.
 </div>
 </div>
 </div>
-<div id="outline-container-org718999e" class="outline-4">
-<h4 id="org718999e"><span class="section-number-4">2.4.3.</span> Fn Ptr Slim: Function pointer instruction</h4>
+<div id="outline-container-org5d6e479" class="outline-4">
+<h4 id="org5d6e479"><span class="section-number-4">2.4.3.</span> Fn Ptr Slim: Function pointer instruction</h4>
 <div class="outline-text-4" id="text-2-4-3">
 <p>
 This is similar to <code>Fn Ptr</code>, but the data byte is not passed as a function
@@ -661,8 +661,8 @@ depend on how often the data byte is needed.
 </div>
 </div>
 </div>
-<div id="outline-container-orgb08b0a9" class="outline-4">
-<h4 id="orgb08b0a9"><span class="section-number-4">2.4.4.</span> Fn Ptr Spec: Specialization</h4>
+<div id="outline-container-org4b0e23a" class="outline-4">
+<h4 id="org4b0e23a"><span class="section-number-4">2.4.4.</span> Fn Ptr Spec: Specialization</h4>
 <div class="outline-text-4" id="text-2-4-4">
 <p>
 This introduces more functions based on the instruction. It can be seen as
@@ -733,8 +733,8 @@ operations.
 </div>
 </div>
 </div>
-<div id="outline-container-org6e6a6bc" class="outline-4">
-<h4 id="org6e6a6bc"><span class="section-number-4">2.4.5.</span> Fn Ptr Hyper: Ridiculous level of specialization</h4>
+<div id="outline-container-org2fc390e" class="outline-4">
+<h4 id="org2fc390e"><span class="section-number-4">2.4.5.</span> Fn Ptr Hyper: Ridiculous level of specialization</h4>
 <div class="outline-text-4" id="text-2-4-5">
 <p>
 This adds two extra specializations. For the adder, <code>triop_add_fn</code> fuses two
@@ -781,14 +781,14 @@ base case and 11 instructions for the recursive call case.
 </div>
 </div>
 </div>
-<div id="outline-container-org341a4ea" class="outline-2">
-<h2 id="org341a4ea"><span class="section-number-2">3.</span> Results</h2>
+<div id="outline-container-org95f81b2" class="outline-2">
+<h2 id="org95f81b2"><span class="section-number-2">3.</span> Results</h2>
 <div class="outline-text-2" id="text-3">
 </div>
-<div id="outline-container-orgb51b9e2" class="outline-3">
-<h3 id="orgb51b9e2"><span class="section-number-3">3.1.</span> Numbers</h3>
+<div id="outline-container-org7302611" class="outline-3">
+<h3 id="org7302611"><span class="section-number-3">3.1.</span> Numbers</h3>
 <div class="outline-text-3" id="text-3-1">
-<table id="orgbbc3912">
+<table id="org0215308">
 
 
 <colgroup>
@@ -854,7 +854,7 @@ base case and 11 instructions for the recursive call case.
 </tbody>
 </table>
 
-<div id="org00698ab" class="figure">
+<div id="org7098020" class="figure">
 <p><img src="results-add.svg" alt="results-add.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 2: </span><code>add(1+2, 3+4)</code> benchmark. The dashed line marks the Opcodes baseline.</p>
@@ -862,19 +862,19 @@ base case and 11 instructions for the recursive call case.
 
 
 
-<div id="org70d8faf" class="figure">
+<div id="org001f3ea" class="figure">
 <p><img src="results-fib.svg" alt="results-fib.svg" class="org-svg" />
 </p>
 <p><span class="figure-number">Figure 3: </span><code>fib(12)</code> benchmark. The dashed line marks the Opcodes baseline.</p>
 </div>
 </div>
 </div>
-<div id="outline-container-orgf79802f" class="outline-3">
-<h3 id="orgf79802f"><span class="section-number-3">3.2.</span> Performance</h3>
+<div id="outline-container-org6bfd642" class="outline-3">
+<h3 id="org6bfd642"><span class="section-number-3">3.2.</span> Performance</h3>
 <div class="outline-text-3" id="text-3-2">
 </div>
-<div id="outline-container-org8ac760a" class="outline-4">
-<h4 id="org8ac760a"><span class="section-number-4">3.2.1.</span> Function Pointer</h4>
+<div id="outline-container-org88d315e" class="outline-4">
+<h4 id="org88d315e"><span class="section-number-4">3.2.1.</span> Function Pointer</h4>
 <div class="outline-text-4" id="text-3-2-1">
 <p>
 Function pointers are dramatically slower, but heavy specialization can beat
@@ -892,8 +892,8 @@ good. If not, then copying it around just adds to our overhead.
 </p>
 </div>
 </div>
-<div id="outline-container-org655024b" class="outline-4">
-<h4 id="org655024b"><span class="section-number-4">3.2.2.</span> Specialization</h4>
+<div id="outline-container-orgec92275" class="outline-4">
+<h4 id="orgec92275"><span class="section-number-4">3.2.2.</span> Specialization</h4>
 <div class="outline-text-4" id="text-3-2-2">
 <p>
 Specialization greatly improves the cost of <code>fibonacci</code> while <code>add</code> is
@@ -949,8 +949,8 @@ branch with many possible targets.
 </div>
 </div>
 </div>
-<div id="outline-container-org7784283" class="outline-3">
-<h3 id="org7784283"><span class="section-number-3">3.3.</span> Readability &amp; Maintainability</h3>
+<div id="outline-container-org693e2fd" class="outline-3">
+<h3 id="org693e2fd"><span class="section-number-3">3.3.</span> Readability &amp; Maintainability</h3>
 <div class="outline-text-3" id="text-3-3">
 <p>
 Despite being a bit slower, it was actually easier to add specialized
@@ -987,8 +987,8 @@ that introduces the function is rather simple:
 </div>
 </div>
 </div>
-<div id="outline-container-org1c55777" class="outline-3">
-<h3 id="org1c55777"><span class="section-number-3">3.4.</span> Future Work</h3>
+<div id="outline-container-org0740f18" class="outline-3">
+<h3 id="org0740f18"><span class="section-number-3">3.4.</span> Future Work</h3>
 <div class="outline-text-3" id="text-3-4">
 <p>
 The next thing I want to try out is using the bare enum in Tiny Skia instead of

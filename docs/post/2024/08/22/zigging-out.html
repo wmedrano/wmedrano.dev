@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-23 Wed 23:05 -->
+<!-- 2026-12-31 Thu 23:25 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Zigging Out</title>
@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sometype+Mono:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:ital,wght@0,400;0,700;1,400;1,700&family=Inconsolata:wght@400;700&family=Spectral:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/syntax.css">
 <link rel="canonical" href="https://wmedrano.dev/post/2024/08/22/zigging-out.html">
@@ -32,40 +32,40 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org7007cda">1. Zigging Out</a>
+<li><a href="#orgadea9ee">1. Zigging Out</a>
 <ul>
-<li><a href="#org8f8bced">1.1. Introduction</a>
+<li><a href="#org23e4718">1.1. Introduction</a>
 <ul>
-<li><a href="#org8cff60c">1.1.1. Rust Background</a></li>
-<li><a href="#orgcc5f67a">1.1.2. Why Zig</a></li>
+<li><a href="#org3759547">1.1.1. Rust Background</a></li>
+<li><a href="#orgc56fdc6">1.1.2. Why Zig</a></li>
 </ul>
 </li>
-<li><a href="#orgca2c725">1.2. Zig Features</a>
+<li><a href="#org52b04f9">1.2. Zig Features</a>
 <ul>
-<li><a href="#org36ee24e">1.2.1. Lazy Compiler</a></li>
-<li><a href="#orgaea2487">1.2.2. Explicit Memory Allocations</a></li>
-<li><a href="#org4d7d0d3">1.2.3. No Interfaces, we have duck typing at home</a></li>
-<li><a href="#orgbd9e27d">1.2.4. Metaprogramming with Comptime (largely untested)</a></li>
-<li><a href="#orged60a86">1.2.5. C Interoperability (untested)</a></li>
-<li><a href="#orgc2d661e">1.2.6. Tooling</a></li>
+<li><a href="#org2921fc5">1.2.1. Lazy Compiler</a></li>
+<li><a href="#orgbd8545e">1.2.2. Explicit Memory Allocations</a></li>
+<li><a href="#orgd0dc74c">1.2.3. No Interfaces, we have duck typing at home</a></li>
+<li><a href="#orgb8a2b92">1.2.4. Metaprogramming with Comptime (largely untested)</a></li>
+<li><a href="#org3b30827">1.2.5. C Interoperability (untested)</a></li>
+<li><a href="#org13918b4">1.2.6. Tooling</a></li>
 </ul>
 </li>
-<li><a href="#org277de51">1.3. Conclusion</a></li>
+<li><a href="#org2689897">1.3. Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org7007cda" class="outline-2">
-<h2 id="org7007cda"><span class="section-number-2">1.</span> Zigging Out</h2>
+<div id="outline-container-orgadea9ee" class="outline-2">
+<h2 id="orgadea9ee"><span class="section-number-2">1.</span> Zigging Out</h2>
 <div class="outline-text-2" id="text-1">
 </div>
-<div id="outline-container-org8f8bced" class="outline-3">
-<h3 id="org8f8bced"><span class="section-number-3">1.1.</span> Introduction</h3>
+<div id="outline-container-org23e4718" class="outline-3">
+<h3 id="org23e4718"><span class="section-number-3">1.1.</span> Introduction</h3>
 <div class="outline-text-3" id="text-1-1">
 </div>
-<div id="outline-container-org8cff60c" class="outline-4">
-<h4 id="org8cff60c"><span class="section-number-4">1.1.1.</span> Rust Background</h4>
+<div id="outline-container-org3759547" class="outline-4">
+<h4 id="org3759547"><span class="section-number-4">1.1.1.</span> Rust Background</h4>
 <div class="outline-text-4" id="text-1-1-1">
 <p>
 As a Rust developer, I've had it. I've designed my last type system, hacked
@@ -103,8 +103,8 @@ but it doesn't feel quite as "Rusty".</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgcc5f67a" class="outline-4">
-<h4 id="orgcc5f67a"><span class="section-number-4">1.1.2.</span> Why Zig</h4>
+<div id="outline-container-orgc56fdc6" class="outline-4">
+<h4 id="orgc56fdc6"><span class="section-number-4">1.1.2.</span> Why Zig</h4>
 <div class="outline-text-4" id="text-1-1-2">
 <p>
 This is arbitrary. I've heard of Zig. I've listened to some random talks. The
@@ -130,12 +130,12 @@ language.</li>
 </div>
 </div>
 </div>
-<div id="outline-container-orgca2c725" class="outline-3">
-<h3 id="orgca2c725"><span class="section-number-3">1.2.</span> Zig Features</h3>
+<div id="outline-container-org52b04f9" class="outline-3">
+<h3 id="org52b04f9"><span class="section-number-3">1.2.</span> Zig Features</h3>
 <div class="outline-text-3" id="text-1-2">
 </div>
-<div id="outline-container-org36ee24e" class="outline-4">
-<h4 id="org36ee24e"><span class="section-number-4">1.2.1.</span> Lazy Compiler</h4>
+<div id="outline-container-org2921fc5" class="outline-4">
+<h4 id="org2921fc5"><span class="section-number-4">1.2.1.</span> Lazy Compiler</h4>
 <div class="outline-text-4" id="text-1-2-1">
 <p>
 Zig has one of the laziest compilers. During compilation, only things
@@ -202,7 +202,7 @@ definition.</li>
 </ol>
 
 
-<div id="orgc00a1c9" class="figure">
+<div id="org8c9348f" class="figure">
 <p><img src="shocked-pikachu-face.png" alt="shocked-pikachu-face.png" style="max-width:64px;height:auto;" />
 </p>
 </div>
@@ -223,8 +223,8 @@ source of developer unvelocity.
 </p>
 </div>
 </div>
-<div id="outline-container-orgaea2487" class="outline-4">
-<h4 id="orgaea2487"><span class="section-number-4">1.2.2.</span> Explicit Memory Allocations</h4>
+<div id="outline-container-orgbd8545e" class="outline-4">
+<h4 id="orgbd8545e"><span class="section-number-4">1.2.2.</span> Explicit Memory Allocations</h4>
 <div class="outline-text-4" id="text-1-2-2">
 <p>
 In Zig, memory allocations are explicitly managed. You pass in the
@@ -280,9 +280,9 @@ use-after-frees to debug.
 </div>
 </div>
 <ol class="org-ol">
-<li><a id="orgf7c2e02"></a>Arenas<br />
+<li><a id="orgfcaec90"></a>Arenas<br />
 <ol class="org-ol">
-<li><a id="orgbfd42a1"></a>Arena Refresher<br />
+<li><a id="org4e9183e"></a>Arena Refresher<br />
 <div class="outline-text-6" id="text-1-2-2-1-1">
 <p>
 For a quick refresher, a program may ask the memory allocator for
@@ -312,7 +312,7 @@ memory.</li>
 </ul>
 </div>
 </li>
-<li><a id="orgd50a00e"></a>Arenas In Practice<br />
+<li><a id="orgafada2c"></a>Arenas In Practice<br />
 <div class="outline-text-6" id="text-1-2-2-1-2">
 <p>
 Arenas are usually used when trying to squeeze every little bit of
@@ -372,8 +372,8 @@ module_ok = <span class="org-constant">true</span>;
 </li>
 </ol>
 </div>
-<div id="outline-container-org4d7d0d3" class="outline-4">
-<h4 id="org4d7d0d3"><span class="section-number-4">1.2.3.</span> No Interfaces, we have duck typing at home</h4>
+<div id="outline-container-orgd0dc74c" class="outline-4">
+<h4 id="orgd0dc74c"><span class="section-number-4">1.2.3.</span> No Interfaces, we have duck typing at home</h4>
 <div class="outline-text-4" id="text-1-2-3">
 <p>
 Most languages that take generic parameters have the concept of an
@@ -418,7 +418,7 @@ implementation of the above would be:
     }
 };
 
-<span class="org-keyword">fn</span> <span class="org-function-name">doubleSpeak</span>(<span class="org-variable-name">animal</span>: <span class="org-type">anytype</span>) <span class="org-type">void</span> {
+<span class="org-keyword">fn</span> <span class="org-function-name">doubleSpeak</span>(<span class="org-variable-name">animal</span>: <span class="org-keyword">anytype</span>) <span class="org-type">void</span> {
     animal.speak();
     animal.speak();
 }
@@ -448,8 +448,8 @@ request is having generally useful compiler errors.</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgbd9e27d" class="outline-4">
-<h4 id="orgbd9e27d"><span class="section-number-4">1.2.4.</span> Metaprogramming with Comptime (largely untested)</h4>
+<div id="outline-container-orgb8a2b92" class="outline-4">
+<h4 id="orgb8a2b92"><span class="section-number-4">1.2.4.</span> Metaprogramming with Comptime (largely untested)</h4>
 <div class="outline-text-4" id="text-1-2-4">
 <p>
 In most languages, metaprogramming feels completely different than
@@ -487,8 +487,8 @@ exploring the library of <a href="https://ziglang.org/documentation/master/#Buil
 </p>
 </div>
 </div>
-<div id="outline-container-orged60a86" class="outline-4">
-<h4 id="orged60a86"><span class="section-number-4">1.2.5.</span> C Interoperability (untested)</h4>
+<div id="outline-container-org3b30827" class="outline-4">
+<h4 id="org3b30827"><span class="section-number-4">1.2.5.</span> C Interoperability (untested)</h4>
 <div class="outline-text-4" id="text-1-2-5">
 <p>
 Zig's C interoperability is clean. Unlike many object-oriented
@@ -544,8 +544,8 @@ change when actually using it in anger.
 </p>
 </div>
 </div>
-<div id="outline-container-orgc2d661e" class="outline-4">
-<h4 id="orgc2d661e"><span class="section-number-4">1.2.6.</span> Tooling</h4>
+<div id="outline-container-org13918b4" class="outline-4">
+<h4 id="org13918b4"><span class="section-number-4">1.2.6.</span> Tooling</h4>
 <div class="outline-text-4" id="text-1-2-6">
 <p>
 My main setup is Emacs + LSP + <code>M-x compile</code>. Overall, the Zig tooling
@@ -553,7 +553,7 @@ is usable, but I'm looking forward to more polish in the future.
 </p>
 </div>
 <ol class="org-ol">
-<li><a id="orgb6e29c9"></a>Build System<br />
+<li><a id="org96e6b0a"></a>Build System<br />
 <div class="outline-text-5" id="text-1-2-6-1">
 <p>
 Although Zig is pre-1.0 and subject to changes, its build system has
@@ -575,7 +575,7 @@ programs in Zig yet.
 </p>
 </div>
 </li>
-<li><a id="org0cc2337"></a>ZLS - LSP<br />
+<li><a id="org9fda5a8"></a>ZLS - LSP<br />
 <div class="outline-text-5" id="text-1-2-6-2">
 <p>
 <a href="https://github.com/zigtools/zls">ZLS</a> is Zig's <a href="https://en.wikipedia.org/wiki/Language_Server_Protocol">language server</a>.
@@ -599,7 +599,7 @@ compiler would check. Not really that useful yet.</li>
 </ul>
 </div>
 </li>
-<li><a id="org3529656"></a>Compiler Checks<br />
+<li><a id="orgb468653"></a>Compiler Checks<br />
 <div class="outline-text-5" id="text-1-2-6-3">
 <p>
 The biggest pain point was ZLS syntax checking. The main workaround to
@@ -609,13 +609,13 @@ that are parsed.
 </p>
 
 
-<div id="orgf7ac1aa" class="figure">
+<div id="orgd5d7109" class="figure">
 <p><img src="emacs-compile.png" alt="emacs-compile.png" />
 </p>
 </div>
 </div>
 </li>
-<li><a id="org9f5e32a"></a>Performance Tooling<br />
+<li><a id="orgc30290a"></a>Performance Tooling<br />
 <div class="outline-text-5" id="text-1-2-6-4">
 <p>
 My main project in Zig is building an interpreted programming
@@ -637,7 +637,7 @@ Linux <code>time</code> program.
 </p>
 
 
-<div id="orge8c1bf8" class="figure">
+<div id="org3c59dfc" class="figure">
 <p><img src="criterion.png" alt="criterion.png" />
 </p>
 </div>
@@ -651,7 +651,7 @@ unlabeled.
 </p>
 
 
-<div id="org2cb8384" class="figure">
+<div id="org19f7e78" class="figure">
 <p><img src="flamegraph.svg" alt="flamegraph.svg" class="org-svg" />
 </p>
 </div>
@@ -665,8 +665,8 @@ Valgrind</a> for some performance testing.
 </ol>
 </div>
 </div>
-<div id="outline-container-org277de51" class="outline-3">
-<h3 id="org277de51"><span class="section-number-3">1.3.</span> Conclusion</h3>
+<div id="outline-container-org2689897" class="outline-3">
+<h3 id="org2689897"><span class="section-number-3">1.3.</span> Conclusion</h3>
 <div class="outline-text-3" id="text-1-3">
 <p>
 I had a good time using Zig and will continue to tinker around in it
